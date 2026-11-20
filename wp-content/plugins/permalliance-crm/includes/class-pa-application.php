@@ -22,9 +22,10 @@
  *   · candidature à CE poste — requis pour envoyer ;
  *   · versement au bassin de talents — facultatif, et il commande la durée de
  *     conservation (3 ans avec, destruction à la clôture du mandat sans).
- * Aucune case pré-cochée. La version du texte affiché est transmise au CRM :
- * c'est la seule chose qui protège si le texte change et qu'une demande arrive
- * deux ans plus tard.
+ * Aucune case pré-cochée. Les textes et leur version vivent dans
+ * PA_Consentements (décision du 18 septembre 2026) : la version est lue côté
+ * serveur au moment de la transmission, jamais reprise du formulaire, et les
+ * paragraphes intégraux sont recopiés dans la note au dossier.
  *
  * @package Permalliance
  */
@@ -38,19 +39,27 @@ final class PA_Application {
 	public const ROUTE_NS   = 'permalliance/v1';
 	public const ROUTE_PATH = '/candidature';
 
-	/** Version du texte de consentement affiché. À incrémenter à chaque retouche. */
-	public const CONSENT_VERSION = '2026-08-28';
+	/**
+	 * Paramètres lus par la route. Le thème rend exactement ces champs, ni
+	 * plus ni moins (décision du 19 septembre 2026 : on ne demande que ce qui
+	 * se rend). `consentement_version` est comparé, jamais consigné.
+	 */
+	public const CHAMPS = [
+		'poste_id'                 => [ 'type' => 'masque', 'requis' => true ],
+		'prenom'                   => [ 'type' => 'texte', 'requis' => true ],
+		'nom'                      => [ 'type' => 'texte', 'requis' => true ],
+		'courriel'                 => [ 'type' => 'courriel', 'requis' => true ],
+		'linkedin'                 => [ 'type' => 'url', 'requis' => false ],
+		'message'                  => [ 'type' => 'paragraphe', 'requis' => false ],
+		'cv'                       => [ 'type' => 'fichier', 'requis' => false ],
+		'consentement_candidature' => [ 'type' => 'case', 'requis' => true ],
+		'consentement_bassin'      => [ 'type' => 'case', 'requis' => false ],
+		'consentement_version'     => [ 'type' => 'masque', 'requis' => false ],
+		'turnstile'                => [ 'type' => 'turnstile', 'requis' => true ],
+	];
 
-	private const MAX_BYTES   = 8 * MB_IN_BYTES;
-	private const MAX_PAR_IP  = 5;          // par heure
 	private const QUEUE_TTL   = 72 * HOUR_IN_SECONDS;
 	private const RETRY_HOOK  = 'pa_retry_candidatures';
-
-	private const MIME_OK = [
-		'application/pdf',
-		'application/msword',
-		'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-	];
 
 	public static function boot(): void {
 		add_action( 'rest_api_init', [ self::class, 'register_route' ] );
@@ -74,16 +83,16 @@ final class PA_Application {
 	}
 
 	public static function handle( WP_REST_Request $request ): WP_REST_Response {
-		$ip = self::client_ip();
+		$ip = PA_Garde::ip();
 
-		if ( ! self::rate_ok( $ip ) ) {
-			return self::reply( 429, 'Trop de candidatures envoyées depuis cette connexion. Réessayez dans une heure.' );
+		if ( ! PA_Garde::debit_ok( $ip ) ) {
+			return self::reply( 429, PA_Garde::message( 'debit' ) );
 		}
 
 		// 1. Anti-pourriel — Turnstile plutôt que reCAPTCHA : pas de témoin,
 		//    donc pas de dépendance au consentement aux témoins.
-		if ( ! self::turnstile_ok( (string) $request->get_param( 'turnstile' ), $ip ) ) {
-			return self::reply( 400, 'Vérification anti-pourriel échouée. Rechargez la page et réessayez.' );
+		if ( ! PA_Garde::turnstile_ok( (string) $request->get_param( 'turnstile' ), $ip ) ) {
+			return self::reply( 400, PA_Garde::message( 'turnstile' ) );
 		}
 
 		// 2. Le poste doit exister, être publié et ne pas être comblé.
@@ -105,21 +114,42 @@ final class PA_Application {
 		// 3. Champs et consentements.
 		$prenom = sanitize_text_field( (string) $request->get_param( 'prenom' ) );
 		$nom    = sanitize_text_field( (string) $request->get_param( 'nom' ) );
-		$email  = sanitize_email( (string) $request->get_param( 'courriel' ) );
+		// Lu tel quel pour que le message d'erreur nomme ce qui manque ;
+		// erreur_courriel() exige ensuite une adresse valide.
+		$email  = trim( sanitize_text_field( (string) $request->get_param( 'courriel' ) ) );
 		$msg    = sanitize_textarea_field( (string) $request->get_param( 'message' ) );
 		$li     = esc_url_raw( (string) $request->get_param( 'linkedin' ) );
 
-		$consent_cand   = self::truthy( $request->get_param( 'consentement_candidature' ) );
-		$consent_bassin = self::truthy( $request->get_param( 'consentement_bassin' ) );
+		$consent_cand   = PA_Garde::vrai( $request->get_param( 'consentement_candidature' ) );
+		$consent_bassin = PA_Garde::vrai( $request->get_param( 'consentement_bassin' ) );
 
-		if ( '' === $prenom || '' === $nom ) {
-			return self::reply( 422, 'Le prénom et le nom sont requis.' );
+		if ( '' === $prenom ) {
+			return self::reply( 422, PA_Garde::message( 'requis' ), [ 'champ' => 'prenom' ] );
 		}
-		if ( ! is_email( $email ) ) {
-			return self::reply( 422, 'L\'adresse courriel semble invalide.' );
+		if ( '' === $nom ) {
+			return self::reply( 422, PA_Garde::message( 'requis' ), [ 'champ' => 'nom' ] );
+		}
+		$err = PA_Garde::erreur_courriel( $email );
+		if ( $err ) {
+			return self::reply( 422, $err, [ 'champ' => 'courriel' ] );
 		}
 		if ( ! $consent_cand ) {
-			return self::reply( 422, 'Sans votre consentement, nous ne pouvons pas traiter votre candidature.' );
+			return self::reply( 422, PA_Garde::message( 'consentement' ), [ 'champ' => 'consentement_candidature' ] );
+		}
+
+		// Version affichée : comparée, jamais consignée. Un écart signale une
+		// page servie depuis un cache périmé. La candidature est transmise
+		// quand même — la refuser punirait la personne pour un défaut du
+		// site — mais l'écart est journalisé pour qu'on vide le cache.
+		$affichee = sanitize_text_field( (string) $request->get_param( 'consentement_version' ) );
+		if ( ! PA_Consentements::version_affichee_conforme( $affichee ) ) {
+			PA_Log::alert(
+				sprintf(
+					'[consentement] Version affichée « %s » différente de la version en vigueur « %s » — vérifier le cache de page.',
+					$affichee,
+					PA_Consentements::VERSION
+				)
+			);
 		}
 
 		// 4. CV : un fichier ou un profil LinkedIn, au moins l'un des deux.
@@ -128,13 +158,14 @@ final class PA_Application {
 		$tmp   = null;
 
 		if ( $cv && ! empty( $cv['tmp_name'] ) ) {
-			$check = self::validate_cv( $cv );
+			$check = PA_Garde::cv_valide( $cv );
 			if ( is_string( $check ) ) {
-				return self::reply( 422, $check );
+				return self::reply( 422, $check, [ 'champ' => 'cv' ] );
 			}
 			$tmp = $cv['tmp_name'];
 		} elseif ( '' === $li ) {
-			return self::reply( 422, 'Joignez votre CV ou indiquez votre profil LinkedIn.' );
+			// Exigence conjointe : le message va au groupe, aucun champ n'est fautif.
+			return self::reply( 422, PA_Garde::message( 'cv_ou_linkedin' ), [ 'groupe' => 'cv_linkedin' ] );
 		}
 
 		$payload = [
@@ -147,17 +178,17 @@ final class PA_Application {
 			'poste_titre'    => get_the_title( $post ),
 			'poste_id'       => $post_id,
 			'consent_bassin' => $consent_bassin,
-			'consent_ver'    => self::CONSENT_VERSION,
+			'consent_ver'    => PA_Consentements::VERSION,
 			'recu_le'        => time(),
 			'cv_nom'         => $cv['name'] ?? '',
 		];
 
 		try {
 			self::transmit( $payload, $tmp );
-			self::bump_rate( $ip );
+			PA_Garde::debit_compter( $ip );
 			self::notify_slack( $payload );
 
-			return self::reply( 200, 'Candidature reçue. Merci — nous revenons vers vous si votre profil correspond.' );
+			return self::reply( 200, 'Candidature transmise. Nous vous rappelons dans les 24 heures ouvrables.' );
 
 		} catch ( Throwable $e ) {
 			// Recruit CRM injoignable : on met de côté plutôt que de perdre.
@@ -220,12 +251,13 @@ final class PA_Application {
 				'related_to'   => $candidate_slug,
 				'entity_type'  => 'candidate',
 				'note_content' => sprintf(
-					"Candidature déposée sur permalliance.ca\n\nPoste : %s\nBassin de talents : %s\nConsentement : version %s, %s\n\nMessage du candidat :\n%s",
+					"Candidature déposée sur permalliance.ca\n\nPoste : %s\nBassin de talents : %s\nConsentement : version %s, %s\n\nMessage du candidat :\n%s\n\n---\n%s",
 					$p['poste_titre'],
 					$p['consent_bassin'] ? 'accepté (conservation 3 ans)' : 'refusé (destruction à la clôture du mandat)',
 					$p['consent_ver'],
 					wp_date( 'j F Y à H:i', $p['recu_le'] ),
-					$p['message'] ?: '—'
+					$p['message'] ?: '—',
+					PA_Consentements::pour_le_dossier( (bool) $p['consent_bassin'] )
 				),
 			]
 		);
@@ -394,83 +426,8 @@ final class PA_Application {
 	}
 
 	// -----------------------------------------------------------------
-	// Validation et garde-fous
+	// Alertes et réponses (débit, Turnstile, CV : voir PA_Garde)
 	// -----------------------------------------------------------------
-
-	/** @param array<string, mixed> $cv @return true|string */
-	private static function validate_cv( array $cv ): bool|string {
-		if ( ( (int) ( $cv['error'] ?? UPLOAD_ERR_NO_FILE ) ) !== UPLOAD_ERR_OK ) {
-			return 'Le téléversement du CV a échoué. Réessayez.';
-		}
-		if ( (int) ( $cv['size'] ?? 0 ) > self::MAX_BYTES ) {
-			return 'Le CV dépasse 8 Mo.';
-		}
-
-		// Le type réel, lu dans le fichier — jamais l'extension ni le type
-		// déclaré par le navigateur, tous deux triviaux à falsifier.
-		$mime = mime_content_type( (string) $cv['tmp_name'] );
-		if ( ! in_array( $mime, self::MIME_OK, true ) ) {
-			return 'Format non accepté. Envoyez un PDF, un .doc ou un .docx.';
-		}
-
-		return true;
-	}
-
-	private static function turnstile_ok( string $token, string $ip ): bool {
-		$secret = pa_secret( 'PA_TURNSTILE_SECRET' );
-		if ( '' === $secret ) {
-			return true; // non configuré en préproduction
-		}
-		if ( '' === $token ) {
-			return false;
-		}
-
-		$response = wp_remote_post(
-			'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-			[
-				'timeout' => 10,
-				'body'    => [ 'secret' => $secret, 'response' => $token, 'remoteip' => $ip ],
-			]
-		);
-
-		if ( is_wp_error( $response ) ) {
-			return false;
-		}
-
-		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
-		return ! empty( $body['success'] );
-	}
-
-	private static function rate_key( string $ip ): string {
-		return 'pa_rate_' . md5( $ip . '|' . gmdate( 'YmdH' ) );
-	}
-
-	private static function rate_ok( string $ip ): bool {
-		return (int) get_transient( self::rate_key( $ip ) ) < self::MAX_PAR_IP;
-	}
-
-	private static function bump_rate( string $ip ): void {
-		$key = self::rate_key( $ip );
-		set_transient( $key, ( (int) get_transient( $key ) ) + 1, HOUR_IN_SECONDS );
-	}
-
-	/** L'IP sert au débit et à Turnstile ; elle n'est jamais écrite au dossier. */
-	private static function client_ip(): string {
-		foreach ( [ 'HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR' ] as $header ) {
-			if ( ! empty( $_SERVER[ $header ] ) ) {
-				$raw = explode( ',', (string) $_SERVER[ $header ] )[0];
-				$ip  = filter_var( trim( $raw ), FILTER_VALIDATE_IP );
-				if ( $ip ) {
-					return $ip;
-				}
-			}
-		}
-		return '0.0.0.0';
-	}
-
-	private static function truthy( mixed $value ): bool {
-		return in_array( $value, [ true, 1, '1', 'true', 'on', 'oui' ], true );
-	}
 
 	private static function alert_admin( string $message, string $reference ): void {
 		PA_Log::alert( sprintf( '[candidature] %s (réf. %s)', $message, $reference ) );
@@ -486,7 +443,8 @@ final class PA_Application {
 		);
 	}
 
-	private static function reply( int $status, string $message ): WP_REST_Response {
-		return new WP_REST_Response( [ 'message' => $message ], $status );
+	/** @param array<string, string> $extra */
+	private static function reply( int $status, string $message, array $extra = [] ): WP_REST_Response {
+		return PA_Garde::reponse( $status, $message, $extra );
 	}
 }

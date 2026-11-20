@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Permalliance — Passerelle Recruit CRM
  * Description:       Synchronise les postes de Recruit CRM vers le site, émet le balisage JobPosting, et transmet les candidatures au CRM sans rien conserver localement.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Permalliance
@@ -36,7 +36,7 @@ declare( strict_types = 1 );
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PA_VERSION', '1.0.0' );
+define( 'PA_VERSION', '1.1.0' );
 define( 'PA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'PA_URL', plugin_dir_url( __FILE__ ) );
 
@@ -62,7 +62,10 @@ require_once PA_PATH . 'includes/class-pa-poste.php';
 require_once PA_PATH . 'includes/class-pa-mapper.php';
 require_once PA_PATH . 'includes/class-pa-sync.php';
 require_once PA_PATH . 'includes/class-pa-schema.php';
+require_once PA_PATH . 'includes/class-pa-consentements.php';
+require_once PA_PATH . 'includes/class-pa-garde.php';
 require_once PA_PATH . 'includes/class-pa-application.php';
+require_once PA_PATH . 'includes/class-pa-demandes.php';
 require_once PA_PATH . 'includes/class-pa-admin.php';
 
 add_action( 'plugins_loaded', static function (): void {
@@ -70,6 +73,7 @@ add_action( 'plugins_loaded', static function (): void {
 	PA_Sync::boot();
 	PA_Schema::boot();
 	PA_Application::boot();
+	PA_Demandes::boot();
 	PA_Admin::boot();
 } );
 
