@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Base — ce que theme.json ne sait pas dire.
+   ========================================================================== */
+
+/* Un thème bloc ne pose aucun box-sizing global. Sans lui, un champ à
+   width:100% + rembourrage déborde : c'est ce qui donnait 14 px de défilement
+   horizontal à 390 px le 19 septembre. */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	scroll-padding-top: 96px; /* l'en-tête est collant : les ancres ne passent pas dessous */
+}
+
+body {
+	margin: 0;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-tap-highlight-color: transparent;
+	font-optical-sizing: auto;
+}
+
+/* Le blockGap racine pose une marge entre les enfants de .wp-site-blocks :
+   le lien d'évitement et l'en-tête étant frères, l'en-tête en héritait une
+   bande blanche au-dessus. L'espacement vertical est porté par les sections. */
+.wp-site-blocks > * {
+	margin-block: 0;
+}
+
+/* Page courte : le pied de page reste au bas de l'écran. */
+.wp-site-blocks {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	min-height: 100svh;
+}
+
+.wp-site-blocks > main {
+	flex: 1 0 auto;
+}
+
+img,
+svg,
+video {
+	max-width: 100%;
+	height: auto;
+}
+
+/* Familles d'accent : Fraunces n'existe qu'en italique dans ce système. */
+.pa-accent {
+	font-family: var(--wp--preset--font-family--serif-italique);
+	font-style: italic;
+	font-weight: 400;
+}
+
+/* --------------------------------------------------------------------------
+   Contexte de surface — commande le matériau des boutons, l'anneau de focus
+   et la couleur des messages d'état. Une section foncée porte .pa-fonce.
+   -------------------------------------------------------------------------- */
+:root,
+.pa-clair {
+	--pa-s-texte: var(--wp--preset--color--texte-principal);
+	--pa-s-focus-int: var(--wp--preset--color--texte-principal);
+	--pa-s-focus-ext: var(--wp--preset--color--texte-accent);
+	--pa-s-erreur: var(--wp--custom--fonction--erreur);
+}
+
+.pa-fonce {
+	--pa-s-texte: var(--wp--preset--color--texte-sur-fonce);
+	--pa-s-focus-int: var(--wp--preset--color--texte-accent);
+	--pa-s-focus-ext: var(--wp--preset--color--texte-principal);
+	--pa-s-erreur: var(--wp--custom--fonction--erreur-sur-fonce);
+	color: var(--pa-s-texte);
+}
+
+/* --------------------------------------------------------------------------
+   Focus — anneau à deux tons sur TOUT ce qui prend le focus (spécification
+   des états, section D). Le lime seul mesure 1,05:1 contre le blanc.
+   -------------------------------------------------------------------------- */
+:focus-visible {
+	outline: 2px solid var(--pa-s-focus-int);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 4px var(--pa-s-focus-ext);
+}
+
+:focus:not(:focus-visible) {
+	outline: none;
+}
+
+/* Lien d'évitement */
+.pa-evitement {
+	position: absolute;
+	left: 16px;
+	top: -100px;
+	z-index: 1000;
+	padding: 12px 20px;
+	background: var(--wp--preset--color--action-primaire);
+	color: var(--wp--preset--color--action-primaire-texte);
+	border-radius: var(--wp--custom--rayon--pilule);
+	text-decoration: none;
+}
+
+.pa-evitement:focus {
+	top: 16px;
+}
+
+.screen-reader-text,
+.pa-masque {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 1ms !important;
+		scroll-behavior: auto !important;
+	}
+}

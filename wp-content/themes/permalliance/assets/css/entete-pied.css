@@ -1,0 +1,430 @@
+/* ==========================================================================
+   En-tête et pied de page.
+   Mesures relevées sur les composants Figma 223:58 / 223:59 (en-tête) et
+   183:33 / 224:426 (pied de page), le 20 novembre 2026.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   En-tête — verre, liseré sur le seul bord inférieur
+   -------------------------------------------------------------------------- */
+.pa-entete {
+	position: sticky;
+	top: 0;
+	z-index: 100;
+	color: var(--wp--preset--color--texte-sur-fonce);
+	background: var(--pa-entete-fond);
+	-webkit-backdrop-filter: blur(var(--pa-entete-flou));
+	backdrop-filter: blur(var(--pa-entete-flou));
+	box-shadow: var(--pa-entete-ombre);
+	transition:
+		background var(--wp--custom--mouvement--lent) var(--wp--custom--mouvement--courbe),
+		box-shadow var(--wp--custom--mouvement--lent) var(--wp--custom--mouvement--courbe);
+}
+
+/* Une fois défilé, le verre se densifie : le fond du cadre « Verre / Entête »
+   des Fondations, plus opaque que celui du composant au repos. */
+html.pa-defile .pa-entete {
+	background: var(--pa-entete-fond-dense);
+}
+
+.pa-entete__barre {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--lg);
+	height: 64px;
+	padding-inline: var(--wp--custom--marge);
+}
+
+.pa-entete__logo {
+	display: block;
+	flex: none;
+	width: 176px;
+	color: var(--wp--preset--color--texte-sur-fonce);
+	line-height: 0;
+}
+
+.pa-entete__logo svg {
+	width: 100%;
+	height: auto;
+}
+
+.pa-entete__raccourcis,
+.pa-entete__cv {
+	display: none;
+}
+
+.pa-entete__raccourcis a {
+	color: inherit;
+	font-size: var(--wp--preset--font-size--interface-nav);
+	letter-spacing: 0;
+	text-decoration: none;
+	transition: opacity var(--wp--custom--mouvement--normal) var(--wp--custom--mouvement--courbe);
+}
+
+.pa-entete__raccourcis a[aria-current="page"] {
+	text-decoration: underline;
+	text-underline-offset: 6px;
+	text-decoration-color: var(--wp--preset--color--texte-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.pa-entete__raccourcis a:hover {
+		opacity: 0.72;
+	}
+}
+
+.pa-entete__actions {
+	display: flex;
+	align-items: center;
+	gap: 26px;
+}
+
+/* Le bouton de l'en-tête mesure 30 px dans Figma. La cible tactile reste à
+   44 px (décision du 18 septembre) par une zone invisible qui déborde. */
+.pa-entete__cv {
+	min-height: 30px;
+}
+
+.pa-entete__cv::after {
+	content: "";
+	position: absolute;
+	inset: -7px 0;
+}
+
+.pa-entete__menu {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	margin-right: -7px; /* les traits de 30 px tombent sur la marge */
+	padding: 0;
+	color: inherit;
+	background: none;
+	border: 0;
+	border-radius: var(--wp--custom--rayon--champ);
+	cursor: pointer;
+}
+
+.pa-entete__traits {
+	display: grid;
+	gap: 7px; /* traits à y 7, 15, 23 : 8 px d'axe à axe, 1 px d'épaisseur */
+	width: 30px;
+}
+
+.pa-entete__traits i {
+	display: block;
+	height: 1px;
+	background: currentColor;
+	transform-origin: center;
+	transition:
+		transform var(--wp--custom--mouvement--normal) var(--wp--custom--mouvement--courbe),
+		opacity var(--wp--custom--mouvement--normal) var(--wp--custom--mouvement--courbe);
+}
+
+.pa-entete__menu[aria-expanded="true"] .pa-entete__traits i:nth-child(1) {
+	transform: translateY(8px) rotate(45deg);
+}
+.pa-entete__menu[aria-expanded="true"] .pa-entete__traits i:nth-child(2) {
+	opacity: 0;
+}
+.pa-entete__menu[aria-expanded="true"] .pa-entete__traits i:nth-child(3) {
+	transform: translateY(-8px) rotate(-45deg);
+}
+
+/* 900 px : point de rupture DÉRIVÉ, pas relevé. Figma n'a que 1280 et 390 ;
+   c'est la largeur sous laquelle logo, raccourcis, bouton et menu cessent de
+   tenir sur une ligne. */
+@media (min-width: 900px) {
+	.pa-entete__barre {
+		height: 80px;
+	}
+	.pa-entete__logo {
+		width: 229px;
+	}
+	.pa-entete__raccourcis {
+		display: flex;
+		gap: 72px;
+	}
+	.pa-entete__cv {
+		display: inline-flex;
+	}
+}
+
+/* Panneau du menu : verre dépoli, translucide sur le hero (décision de
+   Bruno). Le matériau n'a pas de cadre dédié dans Figma : il reprend le verre
+   de l'en-tête. */
+.pa-panneau {
+	position: fixed;
+	inset: 64px 0 0;
+	z-index: 99;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--xl);
+	padding: var(--wp--preset--spacing--2-xl) var(--wp--custom--marge);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	background: var(--pa-entete-fond);
+	-webkit-backdrop-filter: blur(calc(var(--pa-entete-flou) * 2));
+	backdrop-filter: blur(calc(var(--pa-entete-flou) * 2));
+}
+
+.pa-panneau[hidden] {
+	display: none;
+}
+
+@media (min-width: 900px) {
+	.pa-panneau {
+		inset: 80px 0 0 auto;
+		width: min(480px, 100vw);
+	}
+}
+
+.pa-panneau__liens {
+	display: grid;
+	gap: var(--wp--preset--spacing--md);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pa-panneau__liens a {
+	display: block;
+	padding-block: 6px;
+	color: var(--wp--preset--color--texte-sur-fonce);
+	font-size: var(--wp--preset--font-size--titre-carte);
+	line-height: 1.1;
+	letter-spacing: -0.01em;
+	text-decoration: none;
+}
+
+.pa-panneau__liens a[aria-current="page"] {
+	color: var(--wp--preset--color--texte-accent);
+}
+
+.pa-panneau__cv {
+	align-self: flex-start;
+}
+
+html.pa-menu-ouvert {
+	overflow: hidden;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+	.pa-entete,
+	.pa-panneau {
+		background: var(--wp--preset--color--surface-inverse);
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.pa-entete,
+	.pa-panneau {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background: var(--wp--preset--color--surface-inverse);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Pied de page
+   -------------------------------------------------------------------------- */
+.pa-pied {
+	display: flex;
+	flex-direction: column;
+	padding: 36px var(--wp--custom--marge) 46px;
+	background: var(--wp--preset--color--surface-pied-de-page);
+	color: var(--wp--preset--color--texte-sur-fonce);
+}
+
+.pa-pied a {
+	color: inherit;
+}
+
+.pa-pied__haut {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.pa-pied__logo {
+	display: block;
+	width: 176px;
+	line-height: 0;
+}
+
+.pa-pied .pa-pied__linkedin {
+	display: block;
+	width: 39px;
+	color: var(--wp--preset--color--texte-accent); /* plus spécifique que .pa-pied a */
+	line-height: 0;
+}
+
+.pa-pied__milieu {
+	display: flex;
+	flex-direction: column;
+	gap: 27px;
+	margin-top: 37px;
+}
+
+.pa-pied__titre {
+	margin: 0 0 10px;
+	max-width: 232px;
+	font-size: var(--wp--preset--font-size--accent-m);
+	line-height: 1.1;
+	letter-spacing: -0.01em;
+}
+
+.pa-pied__heures p {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--corps-m);
+	line-height: 1.5;
+}
+
+/* Carte de conversion — verre lime, 195 × 195, rayon/cta. */
+.pa-pied__cta {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	width: 195px;
+	height: 195px;
+	padding: 26px 22px 22px;
+	color: var(--wp--preset--color--texte-principal) !important; /* contre .pa-pied a */
+	text-decoration: none;
+	background: var(--pa-cta-pied-fond);
+	-webkit-backdrop-filter: blur(var(--pa-cta-pied-flou));
+	backdrop-filter: blur(var(--pa-cta-pied-flou));
+	border-radius: var(--wp--custom--rayon--cta);
+	box-shadow: var(--pa-cta-pied-ombre);
+	transition: transform var(--wp--custom--mouvement--lent) var(--wp--custom--mouvement--courbe);
+}
+
+.pa-pied__cta::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	padding: 1px;
+	border-radius: inherit;
+	background: var(--pa-cta-pied-lisere);
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+	pointer-events: none;
+}
+
+.pa-pied__cta-sur,
+.pa-pied__cta-bas {
+	font-size: var(--wp--preset--font-size--corps-s);
+	line-height: 1.1;
+}
+
+.pa-pied__cta-sur {
+	opacity: 0.82;
+}
+
+.pa-pied__cta-titre {
+	margin-top: 13px;
+	font-size: var(--wp--preset--font-size--titre-composant);
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+}
+
+.pa-pied__cta-bas {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	margin-top: auto;
+}
+
+.pa-pied__cta-bas > span:first-child {
+	opacity: 0.78;
+}
+
+.pa-pied__cta-fleche {
+	font-size: var(--wp--preset--font-size--titre-composant);
+	line-height: 1;
+	opacity: 0.9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.pa-pied__cta:hover {
+		transform: translateY(-4px);
+	}
+}
+
+.pa-pied__legaux {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 6px;
+	margin-top: 46px;
+	font-size: var(--wp--preset--font-size--corps-m);
+	line-height: 1.5;
+}
+
+.pa-pied__legaux a {
+	text-decoration: none;
+}
+
+.pa-pied__legaux a:hover {
+	text-decoration: underline;
+}
+
+/* Le filet traverse toute la largeur, marges comprises. Un <hr> porte
+   margin-inline:auto par défaut ; dans une colonne flex, cette marge le
+   réduit à zéro (mesuré le 18 septembre). */
+.pa-pied__filet {
+	align-self: stretch;
+	height: 0;
+	margin: 14px calc(-1 * var(--wp--custom--marge)) 0;
+	border: 0;
+	border-top: 1px solid var(--wp--preset--color--texte-sur-fonce);
+}
+
+.pa-pied__copyright {
+	margin: 24px 0 0;
+	font-size: 12px; /* le texte mobile ne porte aucun style dans Figma : 12 px */
+	line-height: 1.5;
+	letter-spacing: -0.03em;
+}
+
+@media (min-width: 900px) {
+	.pa-pied {
+		min-height: 800px; /* grille/hauteur-ecran, Bureau */
+		padding-top: 96px;
+		padding-bottom: 28px;
+	}
+	.pa-pied__haut {
+		align-items: flex-start;
+	}
+	.pa-pied__logo {
+		width: 229px;
+	}
+	.pa-pied__milieu {
+		flex-direction: row;
+		align-items: flex-start;
+		justify-content: space-between;
+		margin-top: 35px; /* titre à y 170 : 135 (bas de l'icône LinkedIn) + 35 */
+	}
+	.pa-pied__cta {
+		margin-top: 2px; /* carte à y 172 */
+	}
+	.pa-pied__titre {
+		margin-bottom: 30px;
+	}
+	.pa-pied__legaux {
+		align-self: flex-end;
+		margin-top: auto;
+	}
+	.pa-pied__filet {
+		margin-top: 19px;
+	}
+	.pa-pied__copyright {
+		margin-top: 50px;
+		font-size: var(--wp--preset--font-size--corps-legal);
+		line-height: 1;
+		text-align: center;
+	}
+}

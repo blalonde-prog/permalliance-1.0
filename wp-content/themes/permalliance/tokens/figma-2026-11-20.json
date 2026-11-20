@@ -1,0 +1,133 @@
+{
+  "_source": "Relevé dans Figma le 20 novembre 2026 — fichier o5NvgHjRTIWKHeVMLynPUi, collections de variables « Couleurs » et « Mesures », styles de texte locaux, cadre « Fondations — Effets de verre » (54:73), composants « Organismes/En-tête » (223:58, 223:59) et « Organismes/Pied de page » (183:33, 224:426). Ce fichier est la seule entrée de tokens/generer.py : toute valeur du thème qui vient de Figma passe par ici. Ne rien y saisir à la main sans l'avoir relu dans Figma.",
+
+  "couleurs": {
+    "primitive": {
+      "vert-foret": "#00261B",
+      "lime-electrique": "#DAFF56",
+      "blanc-fantome": "#F6F6F6",
+      "noir-absolu": "#000000",
+      "olive-sourd": "#4A6B5D",
+      "albatre": "#EDEDED",
+      "blanc": "#FFFFFF",
+      "vert-foret-releve": "#204A3A"
+    },
+    "alias": {
+      "surface/page": "blanc",
+      "surface/inverse": "vert-foret",
+      "surface/pied-de-page": "noir-absolu",
+      "surface/sourde": "albatre",
+      "texte/principal": "vert-foret",
+      "texte/sur-fonce": "blanc",
+      "texte/accent": "lime-electrique",
+      "texte/discret": "olive-sourd",
+      "action/primaire": "lime-electrique",
+      "action/primaire-texte": "vert-foret",
+      "action/secondaire": "vert-foret",
+      "action/secondaire-texte": "blanc",
+      "bordure/filet": "olive-sourd",
+      "motif/marque": "vert-foret-releve"
+    },
+    "fonction": {
+      "erreur": "#B23A26",
+      "erreur-sur-fonce": "#F0866E",
+      "erreur-fond": "#FAEBE7",
+      "avertissement": "#8A5D0B",
+      "avertissement-sur-fonce": "#E8B43C",
+      "avertissement-fond": "#FBF3E0",
+      "succes": "@vert-foret",
+      "succes-accent": "@lime-electrique",
+      "succes-fond": "#F1FFCF",
+      "information": "#2E5266",
+      "information-sur-fonce": "#9CC0D4",
+      "information-fond": "#EAF1F5"
+    },
+    "degrades_guide_de_marque": {
+      "blanc-lime": ["#FFFFFF", "#DAFF56"],
+      "foret-lime": ["#00261B", "#DAFF56"]
+    }
+  },
+
+  "mesures": {
+    "_modes": ["Bureau", "Tablette", "Mobile"],
+    "espacement": {
+      "2xs": [4, 4, 4], "xs": [8, 8, 8], "sm": [12, 12, 12], "md": [16, 16, 16],
+      "lg": [24, 24, 20], "xl": [32, 28, 24], "2xl": [48, 40, 32], "3xl": [64, 56, 40],
+      "4xl": [80, 64, 48], "5xl": [120, 88, 64], "6xl": [160, 112, 80]
+    },
+    "rayon": {
+      "aucun": [0, 0, 0], "champ": [10, 10, 10], "carte": [20, 20, 20],
+      "cta": [26, 26, 26], "panneau": [40, 32, 24], "pilule": [999, 999, 999]
+    },
+    "grille": {
+      "largeur-page": [1280, 768, 390], "hauteur-ecran": [800, 1024, 844],
+      "marge-laterale": [160, 48, 20], "largeur-contenu": [960, 672, 350],
+      "gouttiere": [10, 16, 12], "colonne": [70.8, 70, 78.5]
+    }
+  },
+
+  "typographie": {
+    "_note": "Taille en px, interligne en proportion, interlettrage en em (Figma : %). Les deux paliers fluides ont un style Mobile dans Figma ; Accent/XL et Accent/L n'en ont pas — leur valeur mobile est DÉRIVÉE de leur homologue Helvetica de même rang.",
+    "styles": {
+      "Affichage/Héros":   { "famille": "sans", "graisse": 400, "px": [100, 44], "lh": 0.88, "ls": -0.03 },
+      "Titre/Section":     { "famille": "sans", "graisse": 400, "px": [64, 34],  "lh": 0.88, "ls": -0.03 },
+      "Titre/Carte":       { "famille": "sans", "graisse": 400, "px": 32, "lh": 1.10, "ls": -0.01 },
+      "Titre/Composant":   { "famille": "sans", "graisse": 400, "px": 22, "lh": 1.20, "ls": -0.01 },
+      "Corps/M":           { "famille": "sans", "graisse": 400, "px": 16, "lh": 1.50, "ls": -0.03 },
+      "Corps/M gras":      { "famille": "sans", "graisse": 700, "px": 16, "lh": 1.50, "ls": -0.03 },
+      "Corps/S":           { "famille": "sans", "graisse": 400, "px": 14, "lh": 1.50, "ls": -0.03 },
+      "Corps/Légal":       { "famille": "sans", "graisse": 400, "px": 16, "lh": 1.00, "ls": -0.03 },
+      "Interface/Bouton":  { "famille": "sans", "graisse": 400, "px": 12, "lh": "normal", "ls": 0 },
+      "Interface/Nav":     { "famille": "sans", "graisse": 400, "px": 12, "lh": "normal", "ls": 0 },
+      "Accent/XL":         { "famille": "serif-italique", "graisse": 400, "px": [100, 44], "lh": 0.88, "ls": -0.03, "mobile_derive": true },
+      "Accent/L":          { "famille": "serif-italique", "graisse": 400, "px": [64, 34],  "lh": 0.88, "ls": -0.03, "mobile_derive": true },
+      "Accent/M":          { "famille": "serif-italique", "graisse": 400, "px": 32, "lh": 1.10, "ls": -0.01 },
+      "Accent/Sur-titre":  { "famille": "serif-italique", "graisse": 400, "px": 20, "lh": 0.85, "ls": -0.03 },
+      "Accent/S":          { "famille": "serif-italique", "graisse": 400, "px": 14, "lh": 0.85, "ls": -0.03 }
+    }
+  },
+
+  "verre": {
+    "_note": "Cadre « Fondations — Effets de verre ». Dégradés de haut en bas. Flou d'arrière-plan Figma = rayon ; CSS blur() = rayon / 2 (conversion de Figma Dev Mode). Ombres : décalage x,y ; flou ; étalement ; couleur@opacité %.",
+    "clair": {
+      "role": "Défaut du système, sur fond foncé",
+      "fond": ["#FFFFFF@30/0", "#FFFFFF@10/55", "#FFFFFF@17/100"],
+      "lisere": ["#FFFFFF@88/0", "#FFFFFF@12/50", "#FFFFFF@55/100"],
+      "flou": 22,
+      "ombres": ["inset 0 1.5 2 0 #FFFFFF@70", "inset 0 -1.5 3 0 #000000@25", "0 10 24 -8 #000A08@45"]
+    },
+    "lime": {
+      "role": "Primaire d'une paire",
+      "fond": ["#ECFFB4@82/0", "#DAFF56@60/52", "#BFEC35@55/100"],
+      "lisere": ["#FFFFFF@88/0", "#FFFFFF@12/50", "#FFFFFF@55/100"],
+      "flou": 18,
+      "ombres": ["inset 0 1.5 2 0 #FFFFFF@75", "inset 0 -1.5 3 0 #00261B@30", "0 0 24 0 #DAFF56@22", "0 8 20 -6 #000F0A@42"]
+    },
+    "fonce": {
+      "role": "Contrepartie adaptative, sur fond clair",
+      "fond": ["#144236@88/0", "#00261B@72/50", "#001A13@80/100"],
+      "lisere": ["#FFFFFF@50/0", "#FFFFFF@6/50", "#FFFFFF@24/100"],
+      "flou": 16,
+      "ombres": ["inset 0 1.5 2 0 #FFFFFF@38", "inset 0 -1.5 3 0 #000000@35", "0 8 18 -6 #00261B@28"]
+    },
+    "entete": {
+      "role": "Tout le liseré est sur le bord inférieur",
+      "fond_repos": ["#00261B@86/0", "#052B21@80/100"],
+      "fond_dense": ["#00261B@100/0", "#052B21@86/100"],
+      "flou": 24,
+      "ombres": ["inset 0 -6 10 0 #DAFF56@13", "inset 0 -1 0 0 #FFFFFF@45", "0 8 20 -6 #000F0B@30"]
+    },
+    "carte_cta_pied": {
+      "role": "Carte de conversion du pied de page (183:33)",
+      "fond": ["#ECFFB4@82/0", "#DAFF56@60/52", "#BFEC35@55/100"],
+      "lisere": ["#FFFFFF@90/0", "#FFFFFF@14/50", "#FFFFFF@50/100"],
+      "flou": 18,
+      "ombres": ["inset 0 1.5 2 0 #FFFFFF@75", "inset 0 -1.5 3 0 #00261B@30", "0 0 28 0 #DAFF56@22", "0 10 24 -6 #000F0A@45"]
+    }
+  },
+
+  "composants": {
+    "entete": { "hauteur": [80, 64], "logo_largeur": [229, 176], "nav_gap": 72, "actions_gap": 26, "bouton_padding": "8 36" },
+    "pied": { "hauteur": [800, 674], "carte_cta": 195 }
+  }
+}

@@ -1,0 +1,73 @@
+/* Généré par tokens/generer.py depuis figma-2026-11-20.json — ne pas modifier à la main. */
+
+:root {
+	/* Verre / clair — Défaut du système, sur fond foncé */
+	--pa-verre-clair-fond: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.1) 55%, rgba(255, 255, 255, 0.17) 100%);
+	--pa-verre-clair-lisere: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.55) 100%);
+	--pa-verre-clair-flou: 11px;
+	--pa-verre-clair-ombre: inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.7), inset 0 -1.5px 3px 0 rgba(0, 0, 0, 0.25), 0 10px 24px -8px rgba(0, 10, 8, 0.45);
+	/* Verre / lime — Primaire d'une paire */
+	--pa-verre-lime-fond: linear-gradient(180deg, rgba(236, 255, 180, 0.82) 0%, rgba(218, 255, 86, 0.6) 52%, rgba(191, 236, 53, 0.55) 100%);
+	--pa-verre-lime-lisere: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.55) 100%);
+	--pa-verre-lime-flou: 9px;
+	--pa-verre-lime-ombre: inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.75), inset 0 -1.5px 3px 0 rgba(0, 38, 27, 0.3), 0 0 24px 0 rgba(218, 255, 86, 0.22), 0 8px 20px -6px rgba(0, 15, 10, 0.42);
+	/* Verre / fonce — Contrepartie adaptative, sur fond clair */
+	--pa-verre-fonce-fond: linear-gradient(180deg, rgba(20, 66, 54, 0.88) 0%, rgba(0, 38, 27, 0.72) 50%, rgba(0, 26, 19, 0.8) 100%);
+	--pa-verre-fonce-lisere: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.24) 100%);
+	--pa-verre-fonce-flou: 8px;
+	--pa-verre-fonce-ombre: inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.38), inset 0 -1.5px 3px 0 rgba(0, 0, 0, 0.35), 0 8px 18px -6px rgba(0, 38, 27, 0.28);
+	/* Verre / Entête — Tout le liseré est sur le bord inférieur */
+	--pa-entete-fond: linear-gradient(180deg, rgba(0, 38, 27, 0.86) 0%, rgba(5, 43, 33, 0.8) 100%);
+	--pa-entete-fond-dense: linear-gradient(180deg, rgba(0, 38, 27, 1) 0%, rgba(5, 43, 33, 0.86) 100%);
+	--pa-entete-flou: 12px;
+	--pa-entete-ombre: inset 0 -6px 10px 0 rgba(218, 255, 86, 0.13), inset 0 -1px 0 0 rgba(255, 255, 255, 0.45), 0 8px 20px -6px rgba(0, 15, 11, 0.3);
+	/* Carte de conversion du pied de page (183:33) */
+	--pa-cta-pied-fond: linear-gradient(180deg, rgba(236, 255, 180, 0.82) 0%, rgba(218, 255, 86, 0.6) 52%, rgba(191, 236, 53, 0.55) 100%);
+	--pa-cta-pied-lisere: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.5) 100%);
+	--pa-cta-pied-flou: 9px;
+	--pa-cta-pied-ombre: inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.75), inset 0 -1.5px 3px 0 rgba(0, 38, 27, 0.3), 0 0 28px 0 rgba(218, 255, 86, 0.22), 0 10px 24px -6px rgba(0, 15, 10, 0.45);
+	/* Mesures en deux segments (Mobile → Tablette → Bureau) */
+	--pa-espacement-2xs: 4px;
+	--pa-espacement-xs: 8px;
+	--pa-espacement-sm: 12px;
+	--pa-espacement-md: 16px;
+	--pa-espacement-lg: clamp(20px, 15.873px + 1.058vw, 24px);
+	--pa-espacement-xl: clamp(24px, 19.873px + 1.058vw, 28px);
+	--pa-espacement-2xl: clamp(32px, 23.746px + 2.116vw, 40px);
+	--pa-espacement-3xl: clamp(40px, 23.492px + 4.233vw, 56px);
+	--pa-espacement-4xl: clamp(48px, 31.492px + 4.233vw, 64px);
+	--pa-espacement-5xl: clamp(64px, 39.238px + 6.349vw, 88px);
+	--pa-espacement-6xl: clamp(80px, 46.984px + 8.466vw, 112px);
+	--pa-rayon-aucun: 0px;
+	--pa-rayon-champ: 10px;
+	--pa-rayon-carte: 20px;
+	--pa-rayon-cta: 26px;
+	--pa-rayon-panneau: clamp(24px, 15.746px + 2.116vw, 32px);
+	--pa-rayon-pilule: 999px;
+	--pa-marge-laterale: clamp(20px, -8.889px + 7.407vw, 48px);
+	--pa-gouttiere: clamp(12px, 7.873px + 1.058vw, 16px);
+}
+
+@media (min-width: 768px) {
+	:root {
+		--pa-espacement-2xs: 4px;
+		--pa-espacement-xs: 8px;
+		--pa-espacement-sm: 12px;
+		--pa-espacement-md: 16px;
+		--pa-espacement-lg: 24px;
+		--pa-espacement-xl: clamp(28px, 22px + 0.781vw, 32px);
+		--pa-espacement-2xl: clamp(40px, 28px + 1.562vw, 48px);
+		--pa-espacement-3xl: clamp(56px, 44px + 1.562vw, 64px);
+		--pa-espacement-4xl: clamp(64px, 40px + 3.125vw, 80px);
+		--pa-espacement-5xl: clamp(88px, 40px + 6.25vw, 120px);
+		--pa-espacement-6xl: clamp(112px, 40px + 9.375vw, 160px);
+		--pa-rayon-aucun: 0px;
+		--pa-rayon-champ: 10px;
+		--pa-rayon-carte: 20px;
+		--pa-rayon-cta: 26px;
+		--pa-rayon-panneau: clamp(32px, 20px + 1.562vw, 40px);
+		--pa-rayon-pilule: 999px;
+		--pa-marge-laterale: clamp(48px, -120px + 21.875vw, 160px);
+		--pa-gouttiere: clamp(10px, 25px + -1.172vw, 16px);
+	}
+}

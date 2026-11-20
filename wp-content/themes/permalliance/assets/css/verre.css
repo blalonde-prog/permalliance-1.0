@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Système de verre — boutons et carte de conversion.
+
+   Matériaux : jetons.css, générés depuis « Fondations — Effets de verre ».
+   Garde-fous repris du 29 août : une seule courbe, trois durées, survol
+   enfermé dans (hover: hover), pression à 0,965, repli sans backdrop-filter,
+   prefers-reduced-transparency, prefers-reduced-motion, forced-colors.
+   Aucun !important : il n'y a plus d'éditeur Wix à combattre.
+
+   Règle d'adaptation (décision de Bruno) : verre FONCÉ sur section claire,
+   verre CLAIR sur section foncée. Le LIME est réservé au primaire d'une paire.
+   ========================================================================== */
+
+.pa-bouton {
+	--pa-b-fond: var(--pa-verre-fonce-fond);
+	--pa-b-lisere: var(--pa-verre-fonce-lisere);
+	--pa-b-flou: var(--pa-verre-fonce-flou);
+	--pa-b-ombre: var(--pa-verre-fonce-ombre);
+	--pa-b-texte: var(--wp--preset--color--texte-sur-fonce);
+	--pa-b-icone: var(--wp--preset--color--texte-accent);
+
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 44px; /* décision du 18 septembre : 44 px sur tous les formats */
+	padding: 8px 36px;
+	max-width: 100%;
+
+	font-family: var(--wp--preset--font-family--sans);
+	font-size: var(--wp--preset--font-size--interface-bouton);
+	font-weight: 400;
+	line-height: 1.2;
+	letter-spacing: 0;
+	text-transform: none;
+	text-decoration: none;
+	white-space: nowrap;
+	color: var(--pa-b-texte);
+
+	background: var(--pa-b-fond);
+	-webkit-backdrop-filter: blur(var(--pa-b-flou));
+	backdrop-filter: blur(var(--pa-b-flou));
+	border: 0;
+	border-radius: var(--wp--custom--rayon--pilule);
+	box-shadow: var(--pa-b-ombre);
+	cursor: pointer;
+
+	-webkit-tap-highlight-color: transparent;
+	-webkit-touch-callout: none;
+	transition:
+		background var(--wp--custom--mouvement--normal) var(--wp--custom--mouvement--courbe),
+		box-shadow var(--wp--custom--mouvement--normal) var(--wp--custom--mouvement--courbe),
+		transform var(--wp--custom--mouvement--pression) var(--wp--custom--mouvement--courbe-entree);
+}
+
+/* Liseré dégradé de 1 px : un border ne peut pas porter un dégradé avec un
+   rayon. Le pseudo-élément peint le dégradé et le masque n'en garde que le
+   contour. */
+.pa-bouton::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	padding: 1px;
+	border-radius: inherit;
+	background: var(--pa-b-lisere);
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+	pointer-events: none;
+}
+
+.pa-bouton svg {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	color: var(--pa-b-icone);
+}
+
+/* Section foncée : verre clair (défaut du système). */
+.pa-fonce .pa-bouton {
+	--pa-b-fond: var(--pa-verre-clair-fond);
+	--pa-b-lisere: var(--pa-verre-clair-lisere);
+	--pa-b-flou: var(--pa-verre-clair-flou);
+	--pa-b-ombre: var(--pa-verre-clair-ombre);
+}
+
+/* Primaire d'une paire : lime, quelle que soit la surface. */
+.pa-bouton.pa-bouton--primaire {
+	--pa-b-fond: var(--pa-verre-lime-fond);
+	--pa-b-lisere: var(--pa-verre-lime-lisere);
+	--pa-b-flou: var(--pa-verre-lime-flou);
+	--pa-b-ombre: var(--pa-verre-lime-ombre);
+	--pa-b-texte: var(--wp--preset--color--action-primaire-texte);
+	--pa-b-icone: var(--wp--preset--color--action-primaire-texte);
+}
+
+/* Survol : réservé aux vrais pointeurs (pas de survol collant sur iOS). */
+@media (hover: hover) and (pointer: fine) {
+	.pa-bouton:hover {
+		transform: translateY(-1px);
+	}
+}
+
+/* Pression : le seul retour qui existe au doigt. */
+.pa-bouton:active {
+	transform: scale(0.965);
+	transition-duration: var(--wp--custom--mouvement--pression);
+}
+
+/* Envoi en cours : aria-busy, jamais disabled (spécification G). */
+.pa-bouton[aria-busy="true"] {
+	cursor: progress;
+}
+
+/* --------------------------------------------------------------------------
+   Filets de sécurité
+   -------------------------------------------------------------------------- */
+
+/* Sans backdrop-filter, un verre translucide sur photo devient illisible :
+   on repasse en remplissage opaque. */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+	.pa-bouton {
+		--pa-b-fond: var(--wp--preset--color--action-secondaire);
+	}
+	.pa-bouton.pa-bouton--primaire {
+		--pa-b-fond: var(--wp--preset--color--action-primaire);
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.pa-bouton {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		--pa-b-fond: var(--wp--preset--color--action-secondaire);
+	}
+	.pa-bouton.pa-bouton--primaire {
+		--pa-b-fond: var(--wp--preset--color--action-primaire);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pa-bouton:hover,
+	.pa-bouton:active {
+		transform: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.pa-bouton {
+		border: 1px solid ButtonBorder;
+		background: ButtonFace;
+		color: ButtonText;
+	}
+	.pa-bouton::before {
+		display: none;
+	}
+}

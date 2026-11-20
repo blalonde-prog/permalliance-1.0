@@ -1,0 +1,14 @@
+/*
+Theme Name:        Permalliance
+Theme URI:         https://www.permalliance.ca
+Description:       Thème bloc sur mesure de Permalliance. Jetons générés depuis Figma (tokens/), sections ACF Flexible Content, formulaires servis par l'extension permalliance-crm.
+Author:            Permalliance
+Version:           2.0.0
+Requires at least: 6.6
+Requires PHP:      8.1
+Text Domain:       permalliance
+License:           Propriétaire — polices sous SIL OFL 1.1 (voir assets/fonts)
+*/
+
+/* Ce fichier ne porte aucun style : WordPress exige seulement son entête.
+   Les styles vivent dans assets/css/, chargés par functions.php. */
