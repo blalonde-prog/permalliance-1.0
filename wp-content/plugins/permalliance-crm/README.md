@@ -1,6 +1,6 @@
 # Passerelle Recruit CRM — permalliance.ca
 
-Extension WordPress qui relie le site à Recruit CRM dans les deux sens : les postes descendent du CRM vers le site, les candidatures et les demandes remontent du site vers le CRM ou vers la boîte de réception.
+Extension WordPress qui relie le site à Recruit CRM dans les deux sens : les postes descendent du CRM vers le site, les candidatures et les demandes remontent du site vers le CRM. Aucun formulaire n'envoie de courriel.
 
 **Version 1.1.0** · WordPress 6.5+ · PHP 8.1+ · Recruit CRM forfait Business
 
@@ -30,10 +30,12 @@ Toutes sous `POST /wp-json/permalliance/v1/`. Le contrat de chaque route est dé
 |---|---|---|
 | `/candidature` | candidat créé, CV téléversé, assigné au poste, note au dossier, Slack | 2 |
 | `/depot-cv` | candidat créé au bassin, sans poste, note au dossier | 2 |
-| `/employeur` | courriel au destinataire de la section ; crochet `pa_demande_employeur` | aucun |
-| `/contact` | courriel à l'adresse de réception ; rien au CRM | aucun |
+| `/employeur` | tâche au CRM « Business Development », assignée à Bruno, Mélanie collaboratrice ; crochet `pa_demande_employeur` | aucun |
+| `/contact` | tâche au CRM « Follow up », assignée à Bruno, Mélanie collaboratrice | 1, obligatoire |
 
-**Aucun réglage ne voyage dans le navigateur.** Le formulaire envoie `page_id` ; la route relit le destinataire, les sujets et les secteurs par le filtre `pa_formulaire_reglages` (implémenté par le thème) et revalide le sujet et le secteur reçus. Adresse de réception par défaut : filtre `pa_courriel_reception`, sinon l'adresse d'administration.
+Responsables et types de tâche relevés dans Recruit CRM le 20 novembre 2026 (`PA_Demandes::RESPONSABLE`, `COLLABORATEURS`, `TYPE_TACHE`) ; modifiables par le filtre `pa_crm_responsables`.
+
+**Aucun réglage ne voyage dans le navigateur.** Le formulaire envoie `page_id` ; la route relit les sujets et les secteurs par le filtre `pa_formulaire_reglages` (implémenté par le thème) et revalide le sujet et le secteur reçus.
 
 ## Consentements
 
@@ -45,16 +47,16 @@ Les textes et leur version vivent dans `PA_Consentements` (décision du 18 septe
 
 ```
 php tests/test-mapper.php          # 52 — confidentialité client, description, salaire
-php tests/test-consentements.php   # 34 — version, empreinte, mentions Loi 25, note
-php tests/test-demandes.php        # 83 — contrat, revalidation, messages, fichier détruit
+php tests/test-consentements.php   # 46 — version, empreinte, mentions Loi 25, notes
+php tests/test-demandes.php        # 93 — contrat, tâches au CRM, revalidation, messages, fichier détruit
 ```
 
 Aucun ne demande WordPress.
 
 ## À régler avant la mise en ligne
 
-1. **Vérifier les chemins et les champs d'API d'écriture** contre docs.recruitcrm.io, sur un candidat jetable. Indice relevé le 20 novembre 2026 : l'outil Recruit CRM de Claude nomme les champs `contact_number` et `linkedin` et attend les champs personnalisés **par identifiant** (`field_id`). Le code envoie `linkedin_url` et des champs personnalisés **par nom**. À trancher à la source avant d'écrire quoi que ce soit.
-2. **`create_contact()`** pour la demande d'employeur — même vérification, puis brancher sur `pa_demande_employeur`.
+1. **Vérifier les chemins et les champs d'API d'écriture** (candidat, CV, assignation, note, **tâche**) contre docs.recruitcrm.io, sur un enregistrement jetable. Indice relevé le 20 novembre 2026 : l'outil Recruit CRM de Claude nomme les champs `contact_number` et `linkedin` et attend les champs personnalisés **par identifiant** (`field_id`). Le code envoie `linkedin_url` et des champs personnalisés **par nom**. À trancher à la source avant d'écrire quoi que ce soit.
+2. **`create_contact()`** pour la demande d'employeur, si on veut aussi un contact en plus de la tâche — même vérification, puis brancher sur `pa_demande_employeur`.
 3. **Confirmer la correspondance de `remote`** (0/1/2 → Présentiel / Télétravail / Hybride).
 4. **Remplir le secteur** des mandats publiés qui n'en ont pas, dans le CRM.
 5. **Le type d'emploi** (« Permanent, temps plein ») n'est pas encore enregistré : décision du 22 septembre, à ajouter à `PA_Sync::upsert()` avec la correspondance française côté thème.

@@ -121,6 +121,18 @@ final class PA_CRM_Client {
 		return $this->request( 'POST', 'notes', [], $note );
 	}
 
+	/**
+	 * Crée une tâche. Noms de champs repris de la description de l'outil
+	 * Recruit CRM de Claude (title, description, reminder, start_date,
+	 * owner_id, task_type_id, collaborators) — NON vérifiés contre
+	 * docs.recruitcrm.io, comme les autres écritures (README, point 1).
+	 *
+	 * @param array<string, mixed> $tache
+	 */
+	public function create_task( array $tache ): array {
+		return $this->request( 'POST', 'tasks', [], array_filter( $tache, static fn( $v ) => null !== $v ) );
+	}
+
 	// -----------------------------------------------------------------
 	// Transport
 	// -----------------------------------------------------------------

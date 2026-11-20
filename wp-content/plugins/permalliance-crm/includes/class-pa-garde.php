@@ -47,6 +47,7 @@ final class PA_Garde {
 		'cv_format'        => '« %s » est un fichier .%s. Nous acceptons le PDF, le DOC et le DOCX — le type est lu dans le fichier, pas dans son nom.',
 		'cv_taille'        => 'Ce fichier fait %s Mo, la limite est de 10 Mo.',
 		// Hors spécification :
+		'consentement_demande' => 'Sans cette autorisation, nous ne pouvons pas traiter votre demande.', // calquée sur « consentement »
 		'url'              => 'L\'adresse du profil semble invalide.',
 		'cv_echec'         => 'Le téléversement du CV a échoué. Réessayez.',
 		'choix'            => 'Choisissez une option dans la liste.',

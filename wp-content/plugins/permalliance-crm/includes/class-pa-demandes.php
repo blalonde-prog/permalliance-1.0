@@ -6,15 +6,20 @@
  * par un envoi de courriel côté thème. La frontière Loi 25 reste à un seul
  * endroit, avec le débit, Turnstile et la règle « le site ne détient rien ».
  *
+ * Décision du 20 novembre 2026 : les demandes de contact et d'employeur
+ * arrivent dans Recruit CRM, sous forme de tâche assignée à Bruno avec Mélanie
+ * en collaboratrice — pas par courriel. Le formulaire de contact porte une
+ * case de consentement obligatoire ; le formulaire d'employeur, aucune.
+ *
  * ---------------------------------------------------------------------------
  * AUCUN RÉGLAGE NE VOYAGE DANS LE NAVIGATEUR
  * ---------------------------------------------------------------------------
- * L'adresse de réception, la liste des sujets et les secteurs proposés sont
- * des champs de la section, côté serveur. Le formulaire n'envoie que
+ * La liste des sujets et les secteurs proposés sont des champs de la
+ * section, côté serveur. Le formulaire n'envoie que
  * l'identifiant de la page (`page_id`) ; la route relit les réglages par le
  * filtre `pa_formulaire_reglages`, que le thème implémente (c'est lui qui
- * connaît ses champs ACF). Une adresse de réception dans un champ masqué
- * serait offerte aux robots, et modifiable par qui envoie.
+ * connaît ses champs ACF). Une liste dans un champ masqué serait modifiable
+ * par qui envoie.
  *
  * Conséquence assumée : le sujet et le secteur reçus sont revalidés contre ce
  * que la page déclare.
@@ -68,8 +73,25 @@ final class PA_Demandes {
 			'telephone' => [ 'type' => 'telephone', 'requis' => false ],
 			'sujet'     => [ 'type' => 'liste', 'requis' => true ],
 			'message'   => [ 'type' => 'paragraphe', 'requis' => false ],
+			'consentement_demande' => [ 'type' => 'case', 'requis' => true ],
+			'consentement_version' => [ 'type' => 'masque', 'requis' => false ],
 			'turnstile' => [ 'type' => 'turnstile', 'requis' => true ],
 		],
+	];
+
+	/**
+	 * Responsables des tâches créées au CRM. Identifiants relevés dans Recruit
+	 * CRM le 20 novembre 2026 (liste des utilisateurs) : 86469 = Bruno
+	 * Lalonde, 87218 = Mélanie Roy. Modifiables par le filtre
+	 * `pa_crm_responsables` sans toucher au code.
+	 */
+	public const RESPONSABLE    = 86469;
+	public const COLLABORATEURS = [ 87218 ];
+
+	/** Types de tâche relevés dans Recruit CRM le 20 novembre 2026. */
+	public const TYPE_TACHE = [
+		'contact'   => 145135, // « Follow up »
+		'employeur' => 242647, // « Business Development »
 	];
 
 	public static function boot(): void {
@@ -124,7 +146,7 @@ final class PA_Demandes {
 
 		return match ( $route ) {
 			'depot-cv'  => self::depot_cv( $donnees, $request, $ip ),
-			'employeur' => self::employeur( $donnees, $reglages, $ip ),
+			'employeur' => self::employeur( $donnees, $ip ),
 			'contact'   => self::contact( $donnees, $ip ),
 		};
 	}
@@ -179,6 +201,9 @@ final class PA_Demandes {
 		if ( isset( $d['consentement_candidature'] ) && ! $d['consentement_candidature'] ) {
 			return PA_Garde::reponse( 422, PA_Garde::message( 'consentement' ), [ 'champ' => 'consentement_candidature' ] );
 		}
+		if ( isset( $d['consentement_demande'] ) && ! $d['consentement_demande'] ) {
+			return PA_Garde::reponse( 422, PA_Garde::message( 'consentement_demande' ), [ 'champ' => 'consentement_demande' ] );
+		}
 
 		// Revalidation contre ce que la page déclare.
 		if ( 'contact' === $route && ! in_array( $d['sujet'], (array) ( $reglages['sujets'] ?? [] ), true ) ) {
@@ -194,17 +219,47 @@ final class PA_Demandes {
 	/**
 	 * Réglages de la section, fournis par le thème.
 	 *
-	 * @return array{destinataire?:string, sujets?:string[], secteurs?:string[]}
+	 * @return array{sujets?:string[], secteurs?:string[]}
 	 */
 	public static function reglages( string $route, int $page_id ): array {
 		$r = apply_filters( 'pa_formulaire_reglages', [], $route, $page_id );
 		return is_array( $r ) ? $r : [];
 	}
 
-	/** Adresse de réception par défaut : réglable, jamais saisie par le visiteur. */
-	private static function reception_defaut(): string {
-		$adresse = (string) apply_filters( 'pa_courriel_reception', (string) get_option( 'admin_email' ) );
-		return is_email( $adresse ) ? $adresse : (string) get_option( 'admin_email' );
+	/**
+	 * Crée la tâche au CRM. Une seule tâche : Bruno responsable, Mélanie
+	 * collaboratrice — pas deux tâches, qui seraient traitées deux fois.
+	 *
+	 * @param array<string, string> $lignes
+	 */
+	private static function tache( string $route, string $titre, array $lignes, string $consentement = '' ): void {
+		$r = apply_filters(
+			'pa_crm_responsables',
+			[ 'responsable' => self::RESPONSABLE, 'collaborateurs' => self::COLLABORATEURS ],
+			$route
+		);
+
+		$html = '<p>Reçu sur permalliance.ca le ' . esc_html( wp_date( 'j F Y à H:i' ) ) . '.</p><ul>';
+		foreach ( $lignes as $libelle => $valeur ) {
+			$v     = '' !== trim( (string) $valeur ) ? (string) $valeur : '—';
+			$html .= '<li><strong>' . esc_html( $libelle ) . ' :</strong> ' . nl2br( esc_html( $v ) ) . '</li>';
+		}
+		$html .= '</ul>';
+		if ( '' !== $consentement ) {
+			$html .= '<hr><p>' . nl2br( esc_html( $consentement ) ) . '</p>';
+		}
+
+		( new PA_CRM_Client() )->create_task(
+			[
+				'title'         => $titre,
+				'description'   => $html,
+				'task_type_id'  => self::TYPE_TACHE[ $route ] ?? null,
+				'owner_id'      => (int) $r['responsable'],
+				'collaborators' => implode( ',', array_map( 'intval', (array) $r['collaborateurs'] ) ),
+				'reminder'      => -1,
+				'start_date'    => gmdate( 'Y-m-d\TH:i:s\Z' ),
+			]
+		);
 	}
 
 	// -----------------------------------------------------------------
@@ -300,23 +355,15 @@ final class PA_Demandes {
 	}
 
 	// -----------------------------------------------------------------
-	// Demande d'employeur → courriel, et crochet pour le CRM
+	// Demande d'employeur → tâche au CRM, aucun consentement
 	// -----------------------------------------------------------------
 
-	/**
-	 * @param array<string, mixed> $d
-	 * @param array<string, mixed> $reglages
-	 */
-	private static function employeur( array $d, array $reglages, string $ip ): WP_REST_Response {
-		$dest = (string) ( $reglages['destinataire'] ?? '' );
-		if ( ! is_email( $dest ) ) {
-			$dest = self::reception_defaut();
-		}
-
-		$envoye = wp_mail(
-			$dest,
-			sprintf( '[Permalliance] Demande d\'employeur — %s', $d['entreprise'] ),
-			self::corps(
+	/** @param array<string, mixed> $d */
+	private static function employeur( array $d, string $ip ): WP_REST_Response {
+		try {
+			self::tache(
+				'employeur',
+				sprintf( 'Demande d\'employeur — %s', $d['entreprise'] ),
 				[
 					'Entreprise'      => $d['entreprise'],
 					'Personne'        => $d['prenom'] . ' ' . $d['nom'],
@@ -325,20 +372,16 @@ final class PA_Demandes {
 					'Poste à combler' => $d['poste'],
 					'Message'         => $d['message'],
 				]
-			),
-			[ 'Reply-To: ' . $d['courriel'] ]
-		);
-
-		if ( ! $envoye ) {
-			PA_Log::alert( '[employeur] Le courriel de notification n\'est pas parti.' );
+			);
+		} catch ( Throwable $e ) {
+			PA_Log::alert( '[employeur] ' . $e->getMessage() );
 			return PA_Garde::reponse( 503, PA_Garde::message( 'indisponible' ) );
 		}
 
 		/*
-		 * La spécification prévoit un contact au CRM : une demande d'employeur
-		 * est un début de mandat. PA_CRM_Client n'a pas de create_contact(),
-		 * et le chemin d'API n'a pas été vérifié sur un enregistrement jetable.
-		 * Le crochet permet de l'ajouter sans retoucher cette classe.
+		 * La spécification du 5 septembre prévoyait aussi un CONTACT au CRM.
+		 * Le crochet reste pour l'ajouter sans retoucher cette classe, une fois
+		 * le chemin d'API vérifié sur un enregistrement jetable.
 		 */
 		do_action( 'pa_demande_employeur', $d );
 
@@ -348,44 +391,36 @@ final class PA_Demandes {
 	}
 
 	// -----------------------------------------------------------------
-	// Contact → courriel seulement
+	// Contact → tâche au CRM, consentement obligatoire
 	// -----------------------------------------------------------------
 
 	/** @param array<string, mixed> $d */
 	private static function contact( array $d, string $ip ): WP_REST_Response {
-		$envoye = wp_mail(
-			self::reception_defaut(),
-			sprintf( '[Permalliance] %s', $d['sujet'] ),
-			self::corps(
+		$affichee = (string) $d['consentement_version'];
+		if ( ! PA_Consentements::version_affichee_conforme( $affichee ) ) {
+			PA_Log::alert( sprintf( '[consentement] Contact : version affichée « %s », en vigueur « %s ».', $affichee, PA_Consentements::VERSION ) );
+		}
+
+		try {
+			self::tache(
+				'contact',
+				sprintf( 'Demande de contact — %s — %s %s', $d['sujet'], $d['prenom'], $d['nom'] ),
 				[
 					'Sujet'     => $d['sujet'],
 					'Personne'  => $d['prenom'] . ' ' . $d['nom'],
 					'Courriel'  => $d['courriel'],
 					'Téléphone' => $d['telephone'],
 					'Détails'   => $d['message'],
-				]
-			),
-			[ 'Reply-To: ' . $d['courriel'] ]
-		);
-
-		if ( ! $envoye ) {
-			PA_Log::alert( '[contact] Le courriel de notification n\'est pas parti.' );
+				],
+				PA_Consentements::pour_le_dossier_demande()
+			);
+		} catch ( Throwable $e ) {
+			PA_Log::alert( '[contact] ' . $e->getMessage() );
 			return PA_Garde::reponse( 503, PA_Garde::message( 'indisponible' ) );
 		}
 
 		PA_Garde::debit_compter( $ip );
 
 		return PA_Garde::reponse( 200, 'Message transmis. Nous vous répondons dans les 24 heures ouvrables.' );
-	}
-
-	/** @param array<string, string> $lignes */
-	private static function corps( array $lignes ): string {
-		$out = [];
-		foreach ( $lignes as $libelle => $valeur ) {
-			$out[] = $libelle . ' : ' . ( '' !== trim( (string) $valeur ) ? $valeur : '—' );
-		}
-		$out[] = '';
-		$out[] = 'Envoyé depuis permalliance.ca. Aucune copie n\'est conservée sur le site.';
-		return implode( "\n", $out );
 	}
 }

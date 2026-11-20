@@ -60,7 +60,7 @@ function get_post( int $id ) {
 }
 function get_post_meta( $id, $k, $s ) { return '_pa_crm_slug' === $k ? 'JOB123' : ''; }
 function get_the_title( $p ) { return 'Estimateur(trice) électrique'; }
-function wp_date( $f, $t ) { return date( $f, $t ); }
+function wp_date( $f, $t = null ) { return date( $f, $t ?? time() ); } // signature réelle : horodatage facultatif
 function wp_json_encode( $v ) { return json_encode( $v ); }
 function wp_remote_post( ...$a ) { return []; }
 function wp_generate_uuid4() { return 'uuid'; }
@@ -85,7 +85,9 @@ final class PA_CRM_Client {
 	}
 	public function assign_candidate_to_job( string $c, string $j ): array { return $this->appel( __FUNCTION__, [ $c, $j ] ); }
 	public function create_note( array $n ): array { return $this->appel( __FUNCTION__, $n ); }
+	public function create_task( array $t ): array { return $this->appel( __FUNCTION__, $t ); }
 }
+function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 
 require __DIR__ . '/../includes/class-pa-consentements.php';
 require __DIR__ . '/../includes/class-pa-garde.php';
@@ -117,7 +119,6 @@ add_filter( 'pa_formulaire_reglages', static function ( $r, string $route, int $
 	return match ( $route ) {
 		'contact'   => [ 'sujets' => [ 'Je cherche un emploi', 'Je veux recruter' ] ],
 		'depot-cv'  => [ 'secteurs' => [ 'Construction', 'Manufacturier' ] ],
-		'employeur' => [ 'destinataire' => 'mandats@permalliance.test' ],
 		default     => [],
 	};
 } );
@@ -134,8 +135,9 @@ foreach ( PA_Demandes::CHAMPS as $route => $champs ) {
 check( 'contact : téléphone facultatif (Figma, pas d\'astérisque)', false === PA_Demandes::CHAMPS['contact']['telephone']['requis'] );
 check( 'dépôt de CV : secteur obligatoire', true === PA_Demandes::CHAMPS['depot-cv']['secteur']['requis'] );
 check( 'employeur : entreprise obligatoire', true === PA_Demandes::CHAMPS['employeur']['entreprise']['requis'] );
-check( 'aucun consentement sur contact ni employeur',
-	! isset( PA_Demandes::CHAMPS['contact']['consentement_candidature'] ) && ! isset( PA_Demandes::CHAMPS['employeur']['consentement_candidature'] ) );
+check( 'contact : consentement obligatoire (décision du 20 nov.)', true === ( PA_Demandes::CHAMPS['contact']['consentement_demande']['requis'] ?? null ) );
+check( 'employeur : aucun consentement', ! array_filter( array_keys( PA_Demandes::CHAMPS['employeur'] ), static fn( $k ) => str_starts_with( $k, 'consentement' ) ) );
+check( 'responsables relevés au CRM : Bruno 86469, Mélanie 87218', 86469 === PA_Demandes::RESPONSABLE && [ 87218 ] === PA_Demandes::COLLABORATEURS );
 check( 'candidature : ni téléphone, ni disponibilité, ni expérience (décision du 19 sept.)',
 	! array_intersect( [ 'telephone', 'disponibilite', 'experience' ], array_keys( PA_Application::CHAMPS ) ) );
 foreach ( [ 'depot-cv', 'candidature' ] as $r ) {
@@ -159,33 +161,46 @@ foreach ( array_keys( PA_Demandes::CHAMPS ) as $route ) {
 }
 
 echo "\n3. Contact\n";
-$r = envoyer( 'contact', $base + [ 'sujet' => 'Je veux recruter', 'message' => 'Bonjour' ] );
+$ct = $base + [ 'sujet' => 'Je veux recruter', 'message' => 'Bonjour', 'consentement_demande' => '1' ];
+$r = envoyer( 'contact', $ct );
 check( 'accepté', 200 === $r->status, json_encode( $r->data ) );
-check( 'un courriel, à l\'adresse par défaut', 1 === count( $GLOBALS['_mails'] ) && 'admin@permalliance.test' === $GLOBALS['_mails'][0]['to'] );
-check( 'aucune écriture au CRM', [] === $GLOBALS['_crm'] );
-check( 'répondre à : la personne', in_array( 'Reply-To: b@exemple.ca', $GLOBALS['_mails'][0]['entetes'], true ) );
-$r = envoyer( 'contact', $base + [ 'sujet' => 'Sujet inventé' ] );
+check( 'une tâche au CRM, aucun courriel', [ 'create_task' ] === array_column( $GLOBALS['_crm'], 0 ) && [] === $GLOBALS['_mails'] );
+$t = $GLOBALS['_crm'][0][1];
+check( 'tâche assignée à Bruno, Mélanie collaboratrice', 86469 === $t['owner_id'] && '87218' === $t['collaborators'] );
+check( 'type « Follow up »', 145135 === $t['task_type_id'] );
+check( 'titre : sujet et nom', 'Demande de contact — Je veux recruter — Bruno Lalonde' === $t['title'], $t['title'] );
+check( 'la tâche recopie le texte de consentement', str_contains( $t['description'], htmlspecialchars( PA_Consentements::DEMANDE_TEXTE, ENT_QUOTES ) ) );
+check( 'la tâche porte le courriel de la personne', str_contains( $t['description'], 'b@exemple.ca' ) );
+$r = envoyer( 'contact', array_merge( $ct, [ 'consentement_demande' => '' ] ) );
+check( 'sans consentement : refusé, rien au CRM', 422 === $r->status && 'consentement_demande' === $r->data['champ'] && [] === $GLOBALS['_crm'] );
+$r = envoyer( 'contact', array_merge( $ct, [ 'sujet' => 'Sujet inventé' ] ) );
 check( 'sujet hors liste refusé', 422 === $r->status && 'sujet' === ( $r->data['champ'] ?? '' ) );
-$r = envoyer( 'contact', $base + [ 'sujet' => 'Je veux recruter', 'telephone' => '450 123-45' ] );
+$r = envoyer( 'contact', $ct + [ 'telephone' => '450 123-45' ] );
 check( 'téléphone incomplet : nomme ce qui manque', 'Un numéro canadien compte dix chiffres — il en manque deux.' === $r->data['message'], $r->data['message'] );
-$r = envoyer( 'contact', $base + [ 'sujet' => 'Je veux recruter', 'telephone' => '1 450 123-4567' ] );
+$r = envoyer( 'contact', $ct + [ 'telephone' => '1 450 123-4567' ] );
 check( 'indicatif 1 accepté', 200 === $r->status );
-$r = envoyer( 'contact', array_merge( $base, [ 'page_id' => 11 ] ) + [ 'sujet' => 'Je veux recruter' ] );
+$r = envoyer( 'contact', array_merge( $ct, [ 'page_id' => 11 ] ) );
 check( 'page non publiée refusée', 404 === $r->status );
-$r = envoyer( 'contact', array_merge( $base, [ 'courriel' => 'bruno.exemple.ca' ] ) + [ 'sujet' => 'Je veux recruter' ] );
+$r = envoyer( 'contact', array_merge( $ct, [ 'courriel' => 'bruno.exemple.ca' ] ) );
 check( 'courriel sans @', 'Il manque le @ dans l\'adresse.' === $r->data['message'] );
-$r = envoyer( 'contact', array_merge( $base, [ 'courriel' => 'bruno@exemple' ] ) + [ 'sujet' => 'Je veux recruter' ] );
+$r = envoyer( 'contact', array_merge( $ct, [ 'courriel' => 'bruno@exemple' ] ) );
 check( 'courriel sans domaine', str_starts_with( $r->data['message'], 'Il manque le domaine après le @' ) );
-$r = envoyer( 'contact', array_merge( $base, [ 'prenom' => '' ] ) + [ 'sujet' => 'Je veux recruter' ] );
+$r = envoyer( 'contact', array_merge( $ct, [ 'prenom' => '' ] ) );
 check( 'prénom vide : champ désigné', 422 === $r->status && 'prenom' === $r->data['champ'] && 'Ce champ est obligatoire.' === $r->data['message'] );
+reset_banc();
+$GLOBALS['_crm_panne'] = true;
+$r = PA_Demandes::recevoir( new WP_REST_Request( '/permalliance/v1/contact', $ct ) );
+check( 'CRM en panne : 503, journalisé, aucun courriel de repli', 503 === $r->status && 1 === count( $GLOBALS['_alerts'] ) && [] === $GLOBALS['_mails'] );
 
 echo "\n4. Employeur\n";
 $r = envoyer( 'employeur', $base + [ 'entreprise' => 'Acme', 'poste' => 'Superviseur' ] );
 check( 'accepté', 200 === $r->status );
-check( 'courriel au destinataire de la section', 'mandats@permalliance.test' === $GLOBALS['_mails'][0]['to'] );
+check( 'une tâche au CRM, aucun courriel', [ 'create_task' ] === array_column( $GLOBALS['_crm'], 0 ) && [] === $GLOBALS['_mails'] );
+$t = $GLOBALS['_crm'][0][1];
+check( 'type « Business Development », assignée à Bruno', 242647 === $t['task_type_id'] && 86469 === $t['owner_id'] );
+check( 'titre : entreprise', "Demande d'employeur — Acme" === $t['title'], $t['title'] );
+check( 'aucun texte de consentement dans la tâche', ! str_contains( $t['description'], 'consentement' ) );
 check( 'crochet pa_demande_employeur déclenché', in_array( 'pa_demande_employeur', $GLOBALS['_actions'], true ) );
-$r = envoyer( 'employeur', $base + [ 'destinataire' => 'pirate@ailleurs.test', 'entreprise' => 'Acme' ] );
-check( 'un destinataire envoyé par le navigateur est ignoré', 'mandats@permalliance.test' === $GLOBALS['_mails'][0]['to'] );
 $r = envoyer( 'employeur', $base );
 check( 'entreprise manquante refusée', 422 === $r->status && 'entreprise' === $r->data['champ'] );
 

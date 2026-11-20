@@ -14,10 +14,14 @@
  * ---------------------------------------------------------------------------
  * SOURCE
  * ---------------------------------------------------------------------------
- * Relevés mot pour mot le 20 novembre 2026 sur les composants Figma
- * « Organismes/Formulaire de candidature » et « Organismes/Formulaire de dépôt
- * de CV » (fichier o5NvgHjRTIWKHeVMLynPUi, nœuds 287:1134, 289:1124, 287:1135,
- * 289:1125). Apostrophes droites (U+0027), comme dans Figma.
+ * Candidature et dépôt de CV : relevés mot pour mot le 20 novembre 2026 sur
+ * les composants Figma « Organismes/Formulaire de candidature » et
+ * « Organismes/Formulaire de dépôt de CV » (fichier o5NvgHjRTIWKHeVMLynPUi,
+ * nœuds 287:1134, 289:1124, 287:1135, 289:1125). Apostrophes droites
+ * (U+0027), comme dans Figma.
+ *
+ * Contact : texte approuvé par Bruno le 20 novembre 2026. Il n'existe pas
+ * encore dans Figma ; la maquette « Écrivez-nous » est à compléter.
  *
  * ---------------------------------------------------------------------------
  * RÈGLE DE MODIFICATION
@@ -36,10 +40,10 @@ defined( 'ABSPATH' ) || exit;
 final class PA_Consentements {
 
 	/** Version consignée au dossier du CRM. Format AAAA-MM-JJ, suffixe .N admis. */
-	public const VERSION = '2026-09-18';
+	public const VERSION = '2026-11-20'; // 2026-09-18 + le consentement du formulaire de contact
 
 	/** Douze premiers caractères du SHA-256 du corpus (voir empreinte()). */
-	public const EMPREINTE = '0bb0a055f540';
+	public const EMPREINTE = 'd60618327440';
 
 	public const TRAITEMENT_LIBELLE = <<<'TXT'
 Nous avons besoin de votre autorisation afin de traiter votre candidature selon notre politique de confidentialité.
@@ -55,6 +59,14 @@ TXT;
 
 	public const BASSIN_TEXTE = <<<'TXT'
 J'accepte que Permalliance conserve mon dossier après ce mandat afin de me proposer d'autres postes susceptibles de m'intéresser, pour une durée maximale de trois ans à compter de notre dernier échange. Permalliance me recontactera avant cette échéance pour me demander si je souhaite y rester; sans réponse de ma part, mon dossier sera détruit.
+TXT;
+
+	public const DEMANDE_LIBELLE = <<<'TXT'
+Nous avons besoin de votre autorisation afin de traiter votre demande selon notre politique de confidentialité.
+TXT;
+
+	public const DEMANDE_TEXTE = <<<'TXT'
+J'autorise Permalliance à recueillir et à utiliser les renseignements de ce formulaire uniquement pour répondre à ma demande. Ils ne servent pas à de la prospection et sont conservés seulement le temps nécessaire au suivi de ma demande. Je peux retirer mon consentement en tout temps.
 TXT;
 
 	/**
@@ -80,11 +92,29 @@ TXT;
 		];
 	}
 
-	/** Corpus canonique : les quatre textes, séparés par un saut de ligne. */
+	/**
+	 * La case unique du formulaire de contact (décision du 20 novembre 2026).
+	 *
+	 * @return array{nom:string, libelle:string, texte:string, requis:bool}
+	 */
+	public static function case_demande(): array {
+		return [
+			'nom'     => 'consentement_demande',
+			'libelle' => self::DEMANDE_LIBELLE,
+			'texte'   => self::DEMANDE_TEXTE,
+			'requis'  => true,
+		];
+	}
+
+	/** Corpus canonique : les six textes, séparés par un saut de ligne. */
 	public static function corpus(): string {
 		return implode(
 			"\n",
-			[ self::TRAITEMENT_LIBELLE, self::TRAITEMENT_TEXTE, self::BASSIN_LIBELLE, self::BASSIN_TEXTE ]
+			[
+				self::TRAITEMENT_LIBELLE, self::TRAITEMENT_TEXTE,
+				self::BASSIN_LIBELLE, self::BASSIN_TEXTE,
+				self::DEMANDE_LIBELLE, self::DEMANDE_TEXTE,
+			]
 		);
 	}
 
@@ -117,5 +147,18 @@ TXT;
 		$lignes[] = self::BASSIN_TEXTE;
 
 		return implode( "\n", $lignes );
+	}
+
+	/** Note au dossier d'une demande de contact. */
+	public static function pour_le_dossier_demande(): string {
+		return implode(
+			"\n",
+			[
+				sprintf( 'Consentement — version %s (empreinte %s)', self::VERSION, self::empreinte() ),
+				'',
+				'[X] ' . self::DEMANDE_LIBELLE,
+				self::DEMANDE_TEXTE,
+			]
+		);
 	}
 }

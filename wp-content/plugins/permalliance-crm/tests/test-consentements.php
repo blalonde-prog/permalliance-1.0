@@ -35,6 +35,11 @@ $attendu = [
 	'BASSIN_LIBELLE'     => 92,
 	'BASSIN_TEXTE'       => 345,
 ];
+// Texte du contact : approuvé par Bruno le 20 novembre 2026, pas encore dans Figma.
+$attendu_demande = [
+	'DEMANDE_LIBELLE' => mb_strlen( 'Nous avons besoin de votre autorisation afin de traiter votre demande selon notre politique de confidentialité.' ),
+	'DEMANDE_TEXTE'   => mb_strlen( "J'autorise Permalliance à recueillir et à utiliser les renseignements de ce formulaire uniquement pour répondre à ma demande. Ils ne servent pas à de la prospection et sont conservés seulement le temps nécessaire au suivi de ma demande. Je peux retirer mon consentement en tout temps." ),
+];
 foreach ( $attendu as $const => $len ) {
 	$v = constant( 'PA_Consentements::' . $const );
 	check( "$const : $len caractères", mb_strlen( $v ) === $len, (string) mb_strlen( $v ) );
@@ -43,6 +48,12 @@ $cases = PA_Consentements::cases();
 check( 'deux cases, dans l\'ordre traitement puis bassin', [ 'traitement', 'bassin' ] === array_keys( $cases ) );
 check( 'traitement obligatoire', true === $cases['traitement']['requis'] );
 check( 'bassin facultatif', false === $cases['bassin']['requis'] );
+foreach ( $attendu_demande as $const => $len ) {
+	$v = constant( 'PA_Consentements::' . $const );
+	check( "$const : $len caractères (texte approuvé)", mb_strlen( $v ) === $len, (string) mb_strlen( $v ) );
+}
+$cd = PA_Consentements::case_demande();
+check( 'contact : une case, obligatoire, nommée consentement_demande', true === $cd['requis'] && 'consentement_demande' === $cd['nom'] );
 check( 'noms de champs attendus par les routes',
 	'consentement_candidature' === $cases['traitement']['nom'] && 'consentement_bassin' === $cases['bassin']['nom'] );
 
@@ -62,12 +73,22 @@ $mentions = [
 foreach ( $mentions as $nom => $extrait ) {
 	check( $nom, str_contains( $t, $extrait ) );
 }
+$td = PA_Consentements::DEMANDE_LIBELLE . ' ' . PA_Consentements::DEMANDE_TEXTE;
+foreach ( [
+	'contact — finalité limitée'      => 'uniquement pour répondre à ma demande',
+	'contact — pas de prospection'    => 'ne servent pas à de la prospection',
+	'contact — conservation bornée'   => 'le temps nécessaire au suivi de ma demande',
+	'contact — retrait'               => 'retirer mon consentement en tout temps',
+	'contact — renvoi à la politique' => 'politique de confidentialité',
+] as $nom => $extrait ) {
+	check( $nom, str_contains( $td, $extrait ) );
+}
 
 echo "\n5. Typographie\n";
 check( 'aucun double espace', ! str_contains( $t, '  ' ) );
 check( 'aucune barre oblique inverse', ! str_contains( $t, '\\' ) );
 check( 'aucune balise', $t === strip_tags( $t ) );
-foreach ( $attendu as $const => $_ ) {
+foreach ( array_merge( $attendu, $attendu_demande ) as $const => $_ ) {
 	$v = constant( 'PA_Consentements::' . $const );
 	check( "$const sans espace en bordure", $v === trim( $v ) );
 }
@@ -80,6 +101,10 @@ check( 'recopie les quatre textes intégraux', str_contains( $oui, PA_Consenteme
 	&& str_contains( $oui, PA_Consentements::TRAITEMENT_LIBELLE ) && str_contains( $oui, PA_Consentements::BASSIN_LIBELLE ) );
 check( 'bassin coché quand accepté', str_contains( $oui, '[X] ' . PA_Consentements::BASSIN_LIBELLE ) );
 check( 'bassin décoché quand refusé', str_contains( $non, '[ ] ' . PA_Consentements::BASSIN_LIBELLE ) );
+$dem = PA_Consentements::pour_le_dossier_demande();
+check( 'note de contact : version, empreinte et texte intégral',
+	str_contains( $dem, PA_Consentements::VERSION ) && str_contains( $dem, PA_Consentements::EMPREINTE ) && str_contains( $dem, PA_Consentements::DEMANDE_TEXTE ) );
+check( 'note de contact : ne porte pas les textes de candidature', ! str_contains( $dem, PA_Consentements::BASSIN_TEXTE ) );
 
 echo "\n7. Version affichée — comparée, jamais consignée\n";
 check( 'version identique conforme', PA_Consentements::version_affichee_conforme( PA_Consentements::VERSION ) );
