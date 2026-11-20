@@ -1,0 +1,8 @@
+# Secrets : jamais dans le dépôt (voir README de l'extension)
+wp-config.php
+.env
+*.enc
+wp-content/pa-file-attente/
+# Système
+.DS_Store
+node_modules/
