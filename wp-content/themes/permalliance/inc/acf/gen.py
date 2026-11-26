@@ -123,7 +123,8 @@ SECTIONS = {
     "grille_secteurs": [
         F("surtitre", "text"),
         F("titre", "text", req=True),
-        F("colonnes", "select", choices=choix(("2", "2"), ("3", "3"), ("4", "4")), default="4"),
+        F("colonnes", "select", choices=choix(("2", "2"), ("3", "3"), ("4", "4")), default="2",
+          note="Défaut 2 : la maquette pose quatre secteurs en deux colonnes."),
         F("items", "repeater", req=True, sub=[
             F("icone", "image", req=True, mime="svg,png", note="SVG : exige une extension qui autorise et assainit le téléversement de SVG."),
             F("titre", "text", req=True),

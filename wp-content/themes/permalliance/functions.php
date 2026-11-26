@@ -35,7 +35,7 @@ function pa_svg( string $nom ): string {
 }
 
 /** Ordre de chargement : jetons d'abord, ils nourrissent tout le reste. */
-const PA_FEUILLES = [ 'jetons', 'base', 'verre', 'entete-pied' ];
+const PA_FEUILLES = [ 'jetons', 'base', 'verre', 'entete-pied', 'sections' ];
 
 add_action(
 	'wp_enqueue_scripts',
@@ -46,6 +46,14 @@ add_action(
 			wp_enqueue_style( "pa-{$f}", PA_THEME_URI . $chemin, $prec, (string) filemtime( PA_THEME_DIR . $chemin ) );
 			$prec = [ "pa-{$f}" ];
 		}
+
+		wp_enqueue_script(
+			'pa-interface',
+			PA_THEME_URI . '/assets/js/interface.js',
+			[],
+			(string) filemtime( PA_THEME_DIR . '/assets/js/interface.js' ),
+			[ 'strategy' => 'defer', 'in_footer' => true ]
+		);
 
 		wp_enqueue_script(
 			'pa-menu',
@@ -65,7 +73,9 @@ add_action(
 add_action(
 	'wp_head',
 	static function (): void {
-		echo "<script>(function(){var h=document.documentElement;function f(){h.classList.toggle('pa-defile',window.scrollY>8)}f();addEventListener('scroll',f,{passive:true})})();</script>\n";
+		// pa-js est posé ici, avant le rendu : sans lui, la FAQ s'afficherait
+		// ouverte puis se refermerait sous les yeux du lecteur.
+		echo "<script>(function(){var h=document.documentElement;h.classList.add('pa-js');function f(){h.classList.toggle('pa-defile',window.scrollY>8)}f();addEventListener('scroll',f,{passive:true})})();</script>\n";
 	},
 	1
 );

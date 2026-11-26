@@ -11,12 +11,12 @@ Thème bloc sur mesure (FSE) pour permalliance.ca. Rebâti le 20 novembre 2026 a
 - **Gabarits** — `page`, `page-large`, `page-legale`, `single`, `index`, `404`.
 
 - **Champs ACF** — `inc/acf/champs-sections.php`, **généré** par `inc/acf/gen.py` depuis `inc/acf/descriptions-figma-*.json` (descriptions des composants Figma). 22 sections (Flexible Content `sections`, pages et articles) et 3 blocs d'article (Flexible Content `blocs_article`, articles). Exige ACF Pro ou Secure Custom Fields.
+- **Sections** — 25 partiels dans `sections/` (nom du fichier = nom de la mise en page ACF), pièces partagées dans `pieces/` (carte de poste, carte d'article, puces de filtre, état vide). `inc/class-pa-section-rendu.php` pose l'enveloppe (fond, espacement, motif, ancre) et enregistre les blocs `permalliance/sections` et `permalliance/blocs-article` utilisés par les gabarits. Styles : `assets/css/sections.css` ; FAQ et filtres : `assets/js/interface.js`. Les quatre sections de formulaire affichent leur panneau et appellent `do_action( 'pa_formulaire', $type, $args )` — le formulaire lui-même est l'étape suivante.
 
 ## Ce qui reste
 
-1. Les 25 partiels de section.
-3. Les quatre formulaires (`inc/formulaires.php`) et la feuille d'états, branchés sur l'extension `permalliance-crm` (filtre `pa_formulaire_reglages`).
-4. La bannière de consentement aux témoins.
+1. Les quatre formulaires (`inc/formulaires.php`) et la feuille d'états, branchés sur l'extension `permalliance-crm` (filtre `pa_formulaire_reglages`).
+2. La bannière de consentement aux témoins.
 
 ## Régénérer les champs ACF
 
@@ -50,6 +50,17 @@ python3 tests/mesure-socle.py http://localhost:8080/contact/ [dossier-captures]
 
 66 contrôles : hauteurs, positions relevées dans Figma, débordement horizontal, polices chargées, menu au clavier, et **chaque variable CSS utilisée par le thème doit être définie** (c'est ce contrôle qui a trouvé que WordPress renomme l'espacement `2xl` en `2-xl`).
 
+Sections, dans un WordPress **local** seulement :
+
+```
+php tests/test-partiels.php                       # sans WordPress : champs lus = champs déclarés, classes définies, échappement
+wp eval-file tests/banc-contenu.php <8 ids de photos> <id d'icône>   # crée « Banc — sections » et « Banc — contact »
+python3 tests/rendu-sections.py http://localhost:8080 [captures]    # 22 sections à 390/768/1280, FAQ, filtres, console
+python3 tests/conformite-figma.py http://localhost:8080             # cotes des piles Figma au pixel
+```
+
+`conformite-figma.py` reprend les textes de la pile « Contact » (283:842 / 283:843) et compare hero, coordonnées et bande CTA au pixel, plus les cotes indépendantes du texte (bande d'images, visuel de la bande citation et du texte et image, cartes de poste) et l'absence d'écart entre sections.
+
 ## Décisions et écarts à connaître
 
 - **Champs ACF hors description Figma**, chacun annoncé dans l'aide du champ : sous-champs `libelle`/`lien` des boutons, `libelle` des sujets, `texte`/`ancre` du sommaire, `texte` des points « À retenir » (catalogue du 5 septembre) ; bascule `source` du sommaire (la description dit « générées … ou saisies ») ; `etat_vide` de la grille d'articles (décision du 18 septembre).
@@ -62,3 +73,14 @@ python3 tests/mesure-socle.py http://localhost:8080/contact/ [dossier-captures]
 - **Le panneau du menu** n'a pas de cadre dédié dans Figma ; il reprend le verre de l'en-tête, avec un flou doublé.
 - **Les liens légaux** dépassent la marge de 54 px dans Figma ; ici ils s'alignent sur 1120.
 - **U+202F** (espace fine insécable) n'existe ni dans Arimo ni dans Fraunces : ne pas l'utiliser dans les contenus.
+
+Sections (26 novembre) :
+
+- **Surface des sections claires** : `--pa-surface-section` vaut le primitif blanc fantôme (#F6F6F6), pas `surface/page` (#FFFFFF). À confirmer.
+- **Espacement** serré / normal / large → `4xl` / `5xl` / `6xl` (80 / 120 / 160 au bureau, 48 / 64 / 80 au mobile). Les piles Figma posent 120 / 64 partout, sauf le bloc de texte : **96 / 56**, hors échelle — rendu ici à 120 / 64.
+- **Texte et image au mobile** : Figma laisse 88 sous le visuel et 64 au-dessus du texte ; rendu symétrique 64 / 64.
+- **Bouton à 44 px** (décision du 18 septembre) contre 48 dans les sections Figma : la carte CTA mobile mesure 252 au lieu de 256.
+- **Hero** : hauteur 320 / 400 / 480 au bureau seulement ; au mobile elle suit le contenu (pile Contact : 308). Position de l'image non dessinée : colonne de droite au bureau.
+- **Bande CTA (rayon 24) et tuile de logo (rayon 12)** : hors échelle dans Figma, ramenées à `rayon/cta` (26) et `rayon/champ` (10).
+- **Carte de poste** : n'affiche que la ville ; le type d'emploi (« Permanent, temps plein ») n'est pas encore stocké par l'extension.
+- **Salaire** : toujours au format québécois (« 50 000 $ », espaces insécables), quelle que soit la langue du site.

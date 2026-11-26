@@ -612,7 +612,8 @@ return [
 								'label' => 'Colonnes',
 								'name' => 'colonnes',
 								'type' => 'select',
-								'default_value' => '4',
+								'instructions' => 'Défaut 2 : la maquette pose quatre secteurs en deux colonnes.',
+								'default_value' => '2',
 								'choices' => [
 									'2' => '2',
 									'3' => '3',

@@ -167,7 +167,9 @@ final class PA_Poste {
 			return '';
 		}
 
-		$fmt   = static fn( int $n ) => number_format_i18n( $n ) . ' $';
+		// Format québécois quelle que soit la langue du site : espaces insécables
+		// entre les milliers et devant le symbole (« 50 000 $ »).
+		$fmt   = static fn( int $n ) => number_format( $n, 0, ',', "\u{00A0}" ) . "\u{00A0}$";
 		$unite = match ( $s['unite'] ) {
 			'HOUR'  => "de l'heure",
 			'DAY'   => 'par jour',

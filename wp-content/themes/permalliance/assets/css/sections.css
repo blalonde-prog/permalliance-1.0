@@ -1,0 +1,614 @@
+/* ==========================================================================
+   Sections — mise en page relevée sur les composants « Sections/* » de Figma
+   (page 04 — Organismes), le 26 novembre 2026. Mesures Bureau / Mobile.
+
+   DEUX VALEURS CHOISIES, PAS RELEVÉES — à confirmer par Bruno :
+   1. --pa-surface-section : les sections claires de Figma sont en #F6F6F6
+      (blanc fantôme), une PRIMITIVE, alors que l'alias surface/page vaut
+      #FFFFFF. Question ouverte depuis le 22 septembre. Une seule ligne à
+      changer ci-dessous.
+   2. espacement serré / normal / large → espacement/4xl, 5xl, 6xl (80, 120,
+      160 au bureau). Les maquettes mélangent 80, 90, 96 et 120 ; 120 est le
+      plus fréquent et tombe sur 5xl au bureau ET au mobile (64).
+   ========================================================================== */
+
+:root {
+	--pa-surface-section: var(--wp--custom--primitive--blanc-fantome); /* décision à confirmer */
+	--pa-largeur-contenu: 960px;
+	--pa-mesure: 680px;
+}
+
+/* --------------------------------------------------------------------------
+   Enveloppe
+   -------------------------------------------------------------------------- */
+.pa-section {
+	position: relative;
+	padding-inline: var(--wp--custom--marge);
+	color: var(--pa-s-texte);
+}
+
+/* Les piles Figma (Accueil, Contact, etc.) empilent les sections sans écart :
+   on annule la marge que le blockGap pose entre enfants d'un conteneur. */
+.wp-site-blocks .pa-section { margin-block: 0; }
+
+.pa-esp--serre  { padding-block: var(--wp--preset--spacing--4-xl); }
+.pa-esp--normal { padding-block: var(--wp--preset--spacing--5-xl); }
+.pa-esp--large  { padding-block: var(--wp--preset--spacing--6-xl); }
+
+.pa-fond--clair      { background: var(--pa-surface-section); }
+.pa-fond--vert,
+.pa-fond--vert_motif { background: var(--wp--preset--color--surface-inverse); }
+
+.pa-section__contenu {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--2-xl);
+	max-width: var(--pa-largeur-contenu);
+	margin-inline: auto;
+}
+
+/* Motif « Connected Continuity » : la maille droite est tuilée, puis le calque
+   tourne de 30° — seule façon exacte de reproduire le réseau (document du
+   18 septembre). Le carré de 300vmax recentré couvre toute forme de section. */
+.pa-motif {
+	isolation: isolate;
+	overflow: hidden;
+}
+
+.pa-motif::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: -1;
+	width: 300vmax;
+	height: 300vmax;
+	background: url("../svg/motif-tuile.svg") repeat;
+	background-size: 30.5731px 31px;
+	transform: translate(-50%, -50%) rotate(30deg);
+	pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Typographie des sections (styles de texte Figma)
+   -------------------------------------------------------------------------- */
+.pa-titre-affichage,
+.pa-titre-section,
+.pa-titre-carte,
+.pa-titre-grille,
+.pa-titre-composant {
+	margin: 0;
+	font-weight: 400;
+	color: inherit;
+}
+
+.pa-titre-affichage { font-size: var(--wp--preset--font-size--affichage-heros); line-height: 0.88; letter-spacing: -0.03em; }
+.pa-titre-section   { font-size: var(--wp--preset--font-size--titre-section); line-height: 0.88; letter-spacing: -0.03em; }
+.pa-titre-carte     { font-size: var(--wp--preset--font-size--titre-carte); line-height: 1.1; letter-spacing: -0.01em; }
+.pa-titre-grille    { font-size: var(--wp--preset--font-size--titre-carte); line-height: 1.2; letter-spacing: -0.01em; } /* 32 px, interligne 120 % : texte sans style dans Figma */
+.pa-titre-composant { font-size: var(--wp--preset--font-size--titre-composant); line-height: 1.2; letter-spacing: -0.01em; }
+
+.pa-surtitre {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--serif-italique);
+	font-style: italic;
+	font-size: var(--wp--preset--font-size--accent-sur-titre);
+	line-height: 0.85;
+	letter-spacing: -0.03em;
+}
+
+.pa-fonce .pa-surtitre { color: var(--wp--preset--color--texte-accent); }
+
+.pa-accent-m { font-size: var(--wp--preset--font-size--accent-m); line-height: 1.1; letter-spacing: -0.01em; margin: 0; }
+
+.pa-chapo { margin: 0; max-width: 620px; font-size: var(--wp--preset--font-size--corps-m); line-height: 1.5; }
+.pa-corps-s { margin: 0; font-size: var(--wp--preset--font-size--corps-s); line-height: 1.5; }
+.pa-meta { margin: 0; font-size: var(--wp--preset--font-size--corps-s); line-height: 1.5; color: var(--wp--preset--color--texte-discret); }
+.pa-discret { color: var(--wp--preset--color--texte-discret); }
+.pa-fonce .pa-discret { color: inherit; opacity: 0.7; }
+
+.pa-prose > :first-child { margin-top: 0; }
+.pa-prose > :last-child { margin-bottom: 0; }
+.pa-prose p,
+.pa-prose ul,
+.pa-prose ol { margin: 0 0 1em; }
+.pa-prose a { text-decoration: underline; text-underline-offset: 3px; }
+
+.pa-lien-fleche {
+	font-weight: 700;
+	font-size: var(--wp--preset--font-size--corps-m);
+	line-height: 1.5;
+	text-decoration: none;
+	color: inherit;
+}
+
+.pa-entete-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--lg);
+}
+
+.pa-entete-section:empty { display: none; }
+.pa-entete-section--etroite .pa-titre-section { max-width: 460px; }
+.pa-entete-section--etroite .pa-chapo { max-width: 392px; }
+
+.pa-boutons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--sm);
+}
+
+/* --------------------------------------------------------------------------
+   Grilles
+   -------------------------------------------------------------------------- */
+.pa-grille {
+	display: grid;
+	gap: 14px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+@media (min-width: 768px) {
+	.pa-grille--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.pa-grille--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.pa-grille--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1100px) {
+	.pa-grille--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.pa-grille--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* --------------------------------------------------------------------------
+   Hero — 273:376 : padding 90/160 (bureau) 56/20 (mobile), écart 48,
+   titres écart 20, chapô borné à 620 px. Hauteur : 320 · 400 · 480 au
+   bureau seulement — au mobile, le hero « normale » des piles mesure 308 :
+   la hauteur suit le contenu.
+   -------------------------------------------------------------------------- */
+.pa-section--hero { padding-block: 56px; }
+.pa-section--hero .pa-section__contenu { gap: 0; }
+
+.pa-hero {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--wp--preset--spacing--2-xl);
+}
+
+.pa-hero__texte { display: flex; flex-direction: column; gap: 48px; }
+.pa-hero__titres { display: flex; flex-direction: column; gap: 20px; }
+.pa-hero__titre { margin: 0; font-size: var(--wp--preset--font-size--affichage-heros); font-weight: 400; line-height: 0.88; letter-spacing: -0.03em; }
+.pa-hero__chapo { margin: 0; max-width: 620px; }
+.pa-hero__image { display: block; width: 100%; height: auto; border-radius: var(--wp--custom--rayon--carte); }
+
+@media (min-width: 900px) {
+	.pa-section--hero { padding-block: 90px; }
+	.pa-hero--compacte { min-height: calc(320px - 180px); }
+	.pa-hero--normale  { min-height: calc(400px - 180px); }
+	.pa-hero--haute    { min-height: calc(480px - 180px); }
+	/* Image : position non dessinée dans Figma. Colonne de droite au bureau. */
+	.pa-hero--avec-image { flex-direction: row; align-items: center; }
+	.pa-hero--avec-image .pa-hero__texte { flex: 1 1 60%; }
+	.pa-hero--avec-image .pa-hero__visuel { flex: 1 1 40%; }
+}
+
+/* --------------------------------------------------------------------------
+   Bande d'images — 347:1330 : images 313 × 420, rayon carte, écart 10,
+   débordant des deux côtés ; padding 80 (bureau) 56 (mobile).
+   -------------------------------------------------------------------------- */
+.pa-section--bande_images { padding-inline: 0; overflow: hidden; }
+.pa-section--bande_images.pa-esp--normal { padding-block: 56px; }
+
+.pa-bande-images {
+	display: flex;
+	justify-content: center; /* contenu plus large que l'écran : déborde également des deux côtés */
+	gap: 10px;
+}
+
+.pa-bande-images__image {
+	flex: none;
+	width: auto;
+	height: 268px;
+	aspect-ratio: 313 / 420;
+	object-fit: cover;
+	border-radius: var(--wp--custom--rayon--carte);
+}
+
+.pa-bande-images--compacte .pa-bande-images__image { height: 204px; }
+
+@media (min-width: 900px) {
+	.pa-section--bande_images.pa-esp--normal { padding-block: 80px; }
+	.pa-bande-images__image { height: 420px; }
+	.pa-bande-images--compacte .pa-bande-images__image { height: 320px; }
+}
+
+/* --------------------------------------------------------------------------
+   Bloc de texte — 292:1215 : colonne centrée 680 (ou 960), écart 16,
+   titre en Titre/Composant.
+   -------------------------------------------------------------------------- */
+.pa-texte-riche { display: flex; flex-direction: column; gap: 16px; width: 100%; margin-inline: auto; }
+.pa-texte-riche--etroite { max-width: var(--pa-mesure); }
+
+/* --------------------------------------------------------------------------
+   Texte à deux colonnes — 353:1608 : écart 60, prose écart 24.
+   -------------------------------------------------------------------------- */
+.pa-deux-colonnes { display: grid; gap: var(--wp--preset--spacing--xl); }
+.pa-deux-colonnes__prose { display: flex; flex-direction: column; gap: 24px; }
+
+@media (min-width: 900px) {
+	.pa-deux-colonnes { gap: 60px; }
+	.pa-deux-colonnes--un_tiers   { grid-template-columns: 1fr 2fr; }
+	.pa-deux-colonnes--moitie     { grid-template-columns: 1fr 1fr; }
+	.pa-deux-colonnes--deux_tiers { grid-template-columns: 2fr 1fr; }
+}
+
+/* --------------------------------------------------------------------------
+   Texte et image — 295:1259 : écart 60 (bureau) 40 (mobile), texte écart 20,
+   texte 440 / visuel 460 au bureau, visuel 460 × 331 (350 × 252 au mobile,
+   même rapport) recadré, rayon carte. Sur mobile, le visuel passe TOUJOURS sous le texte.
+   -------------------------------------------------------------------------- */
+.pa-texte-image { display: flex; flex-direction: column; gap: 40px; }
+.pa-texte-image__texte { display: flex; flex-direction: column; gap: 20px; }
+.pa-texte-image__image { display: block; width: 100%; height: auto; aspect-ratio: 460 / 331; object-fit: cover; border-radius: var(--wp--custom--rayon--carte); }
+
+@media (min-width: 900px) {
+	.pa-texte-image { flex-direction: row; align-items: center; gap: 60px; }
+	.pa-texte-image__texte { flex: 440 1 0; }
+	.pa-texte-image__visuel { flex: 460 1 0; }
+	.pa-texte-image--image-gauche .pa-texte-image__visuel { order: -1; }
+}
+
+/* --------------------------------------------------------------------------
+   Bande citation — 346:1422 : plein cadre ; visuel 635 × 689 d'un côté,
+   texte 404 de l'autre, écart 81, marge 160 du côté du texte. Citation en
+   Helvetica 32/110 %, attribution en Fraunces italique 32.
+   Mobile (354:1994) : visuel 390 × 340, écart 32, texte écart 20, bas 48.
+   L'image ne dicte jamais la hauteur : elle couvre la boîte du visuel.
+   -------------------------------------------------------------------------- */
+.pa-section--bande_citation { padding: 0; }
+.pa-citation { display: flex; flex-direction: column; gap: 32px; margin: 0; }
+.pa-citation__visuel { position: relative; height: 340px; }
+.pa-citation__visuel img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.pa-citation__texte { display: flex; flex-direction: column; gap: var(--wp--preset--spacing--lg); padding: 0 var(--wp--custom--marge) 48px; }
+.pa-citation--sans-image .pa-citation__texte { padding-top: 64px; }
+.pa-citation__guillemet { width: 57px; height: 51px; color: var(--wp--preset--color--texte-accent); }
+.pa-citation__citation { margin: 0; font-size: var(--wp--preset--font-size--titre-carte); line-height: 1.1; letter-spacing: -0.01em; }
+.pa-citation__citation p { margin: 0; }
+.pa-citation__attribution { font-family: var(--wp--preset--font-family--serif-italique); font-style: italic; font-size: var(--wp--preset--font-size--accent-m); line-height: 1.1; letter-spacing: -0.01em; }
+
+@media (min-width: 900px) {
+	.pa-citation { flex-direction: row; align-items: center; gap: 81px; min-height: 689px; }
+	.pa-citation__visuel { flex: 0 0 49.6%; align-self: stretch; height: auto; }
+	.pa-citation__texte { flex: 0 1 404px; padding: 0; }
+	.pa-citation--image-gauche .pa-citation__texte { margin-right: var(--wp--custom--marge); }
+	.pa-citation--image-droite { flex-direction: row-reverse; }
+	.pa-citation--image-droite .pa-citation__texte { margin-left: var(--wp--custom--marge); }
+	.pa-citation--sans-image { justify-content: center; }
+	.pa-citation--sans-image .pa-citation__texte { padding-block: 120px; }
+}
+
+/* --------------------------------------------------------------------------
+   Cartes à pastille — secteurs (297:1310) et services (303:1326)
+   -------------------------------------------------------------------------- */
+.pa-pastille {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 76px;
+	height: 76px;
+	background: var(--wp--preset--color--action-primaire);
+	border-radius: var(--wp--custom--rayon--pilule);
+}
+
+.pa-pastille__image { width: 36px; height: 36px; object-fit: contain; }
+
+.pa-carte-secteur {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	padding: 34px 30px;
+	background: var(--wp--preset--color--surface-inverse);
+	border-radius: var(--wp--custom--rayon--carte);
+}
+
+.pa-lien-carte { color: inherit; text-decoration: none; }
+.pa-lien-carte::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.pa-carte-secteur:has(.pa-lien-carte) { position: relative; }
+
+.pa-services { column-gap: 24px; row-gap: 20px; }
+.pa-service { display: flex; align-items: center; gap: 20px; }
+.pa-service .pa-pastille__image { width: 48px; height: 48px; }
+.pa-service a { color: inherit; }
+
+/* --------------------------------------------------------------------------
+   Étapes numérotées — 293:1256 : grille écart 40 / 56, étape écart 14,
+   numéro en Accent/L lime, filet lime de 1 px.
+   -------------------------------------------------------------------------- */
+.pa-section--etapes_numerotees .pa-section__contenu { gap: 56px; }
+.pa-etapes { column-gap: 40px; row-gap: 56px; counter-reset: none; }
+.pa-etape { display: flex; flex-direction: column; gap: 14px; }
+.pa-etape__numero {
+	padding-bottom: 14px;
+	border-bottom: 1px solid var(--wp--preset--color--texte-accent);
+	font-size: var(--wp--preset--font-size--accent-l);
+	line-height: 0.88;
+	letter-spacing: -0.03em;
+	color: var(--wp--preset--color--texte-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Cartes-listes — 305:1222 : écart 56 ; cartes foncées, rayon carte,
+   padding 28/28/30/28, écart 16.
+   -------------------------------------------------------------------------- */
+.pa-section--cartes_listes .pa-section__contenu { gap: 56px; }
+.pa-carte-liste {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 28px 28px 30px;
+	background: var(--wp--preset--color--surface-inverse);
+	border-radius: var(--wp--custom--rayon--carte);
+}
+.pa-carte-liste__numero { font-size: var(--wp--preset--font-size--corps-s); color: var(--wp--preset--color--texte-accent); }
+.pa-carte-liste__liste { margin: 0; padding: 0; list-style: none; font-size: var(--wp--preset--font-size--corps-s); line-height: 1.5; }
+
+/* --------------------------------------------------------------------------
+   FAQ — 295:1252 : cartes surface sourde, rayon panneau, padding 30,
+   écart 16 ; grille écart 10 / 40. Accordéon : spécification J.
+   -------------------------------------------------------------------------- */
+.pa-section--faq .pa-section__contenu { gap: 56px; }
+.pa-faq { column-gap: 10px; row-gap: 40px; align-items: start; }
+.pa-faq__item {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 30px;
+	background: var(--wp--preset--color--surface-sourde);
+	border-radius: var(--wp--custom--rayon--panneau);
+	color: var(--wp--preset--color--texte-principal);
+}
+.pa-faq__numero { font-size: var(--wp--preset--font-size--corps-m); }
+.pa-faq__question { margin: 0; }
+.pa-faq__question button {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	width: 100%;
+	min-height: 44px;
+	padding: 0;
+	font: inherit;
+	font-size: var(--wp--preset--font-size--titre-carte);
+	line-height: 1.1;
+	letter-spacing: -0.01em;
+	text-align: left;
+	color: inherit;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+.pa-faq__chevron {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	margin-top: 4px;
+	transition: transform var(--wp--custom--mouvement--normal) var(--wp--custom--mouvement--courbe);
+}
+[aria-expanded="true"] > .pa-faq__chevron { transform: rotate(180deg); }
+.pa-faq__reponse {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows var(--wp--custom--mouvement--normal) var(--wp--custom--mouvement--courbe);
+}
+.pa-faq__reponse-interieur { overflow: hidden; }
+.pa-faq__item.est-ouvert .pa-faq__reponse { grid-template-rows: 1fr; }
+/* Sans script, rien n'est caché : la réponse est lisible et indexable. */
+html:not(.pa-js) .pa-faq__reponse { grid-template-rows: 1fr; }
+
+/* --------------------------------------------------------------------------
+   Témoignages — 301:1240 : titre à 100 px ; carte rayon carte, portrait
+   311 × 282, plaque lime padding 28/24/30/24 écart 18 ; citation Fraunces
+   italique 16/130 %.
+   -------------------------------------------------------------------------- */
+.pa-section--temoignages .pa-section__contenu { gap: 56px; }
+.pa-temoignage figure { margin: 0; overflow: hidden; border-radius: var(--wp--custom--rayon--carte); height: 100%; display: flex; flex-direction: column; }
+.pa-temoignage__portrait { display: block; width: 100%; aspect-ratio: 311 / 282; height: auto; object-fit: cover; }
+.pa-temoignage__plaque {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: 28px 24px 30px;
+	background: var(--wp--preset--color--action-primaire);
+	color: var(--wp--preset--color--action-primaire-texte);
+}
+.pa-temoignage__citation { margin: 0; font-size: var(--wp--preset--font-size--corps-m); line-height: 1.3; letter-spacing: 0; }
+.pa-temoignage__citation p { margin: 0; }
+.pa-temoignage__attribution { display: flex; flex-direction: column; gap: 4px; font-size: var(--wp--preset--font-size--corps-s); }
+.pa-temoignage__attribution strong { font-size: var(--wp--preset--font-size--corps-m); }
+
+/* --------------------------------------------------------------------------
+   Logos — 308:278 : titre Titre/Carte, tuiles 143 × 88 blanches, écart 20,
+   écart 32 sous le titre. Rayon 12 dans Figma : hors échelle, ramené à
+   rayon/champ (10).
+   -------------------------------------------------------------------------- */
+.pa-section--logos_partenaires .pa-section__contenu { gap: 32px; }
+.pa-logos { display: flex; flex-wrap: wrap; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.pa-logo { display: grid; place-items: center; width: 143px; height: 88px; padding: 12px; background: var(--wp--preset--color--surface-page); border-radius: var(--wp--custom--rayon--champ); }
+.pa-logo img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.pa-logos--gris img { filter: grayscale(1); }
+
+/* --------------------------------------------------------------------------
+   Grilles de postes et d'articles — 280:131, 292:1208 : écart 10.
+   -------------------------------------------------------------------------- */
+.pa-postes,
+.pa-articles { gap: 10px; }
+.pa-section--grille_articles .pa-articles { row-gap: 48px; }
+
+.pa-carte-poste {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--lg);
+	min-height: 400px;
+	height: 100%;
+	padding: 28px 30px;
+	color: var(--wp--preset--color--texte-sur-fonce);
+	text-decoration: none;
+	background: var(--wp--preset--color--surface-inverse);
+	border-radius: var(--wp--custom--rayon--carte);
+	transition: transform var(--wp--custom--mouvement--lent) var(--wp--custom--mouvement--courbe);
+}
+.pa-carte-poste__haut { display: flex; flex-direction: column; gap: 6px; }
+.pa-carte-poste__format { font-size: var(--wp--preset--font-size--corps-s); line-height: 1.5; text-transform: uppercase; color: var(--wp--preset--color--texte-accent); }
+.pa-carte-poste__details { display: flex; flex-direction: column; gap: 22px; }
+.pa-carte-poste__lieu { font-size: var(--wp--preset--font-size--accent-s); line-height: 0.85; letter-spacing: -0.03em; }
+.pa-carte-poste__lien { color: var(--wp--preset--color--texte-accent); }
+
+@media (hover: hover) and (pointer: fine) {
+	.pa-carte-poste:hover { transform: translateY(-4px); }
+}
+
+.pa-carte-article { display: flex; flex-direction: column; gap: 24px; }
+.pa-carte-article__visuel { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--wp--preset--color--surface-sourde); border-radius: var(--wp--custom--rayon--carte); }
+.pa-carte-article__visuel img { width: 100%; height: 100%; object-fit: cover; }
+.pa-carte-article__texte { display: flex; flex-direction: column; gap: 16px; }
+.pa-carte-article__texte a { color: inherit; text-decoration: none; }
+.pa-carte-article__meta { display: flex; flex-direction: column; gap: 2px; }
+.pa-carte-article__meta .pa-accent { margin: 0; font-size: var(--wp--preset--font-size--accent-s); line-height: 0.85; }
+
+.pa-voir-tout { margin: 0; }
+
+/* Puces de filtres — spécification I */
+.pa-filtres { display: flex; flex-wrap: wrap; gap: var(--wp--preset--spacing--xs); }
+.pa-puce {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 8px 20px;
+	font: inherit;
+	font-size: var(--wp--preset--font-size--corps-s);
+	color: inherit;
+	background: transparent;
+	border: 1px solid var(--wp--preset--color--bordure-filet);
+	border-radius: var(--wp--custom--rayon--pilule);
+	cursor: pointer;
+}
+.pa-puce[aria-pressed="true"] {
+	background: var(--wp--preset--color--action-primaire);
+	color: var(--wp--preset--color--action-primaire-texte);
+	border-color: var(--wp--preset--color--action-primaire);
+}
+.pa-puce:disabled { opacity: 0.38; cursor: default; }
+.pa-puce__compte { font-size: 12px; opacity: 0.8; }
+
+.pa-vide { display: flex; flex-direction: column; gap: var(--wp--preset--spacing--md); padding: var(--wp--preset--spacing--xl); background: var(--wp--preset--color--surface-sourde); border-radius: var(--wp--custom--rayon--carte); color: var(--wp--preset--color--texte-principal); }
+.pa-vide p { margin: 0; }
+.pa-vide[hidden] { display: none; }
+
+/* --------------------------------------------------------------------------
+   Article en vedette — 297:1317 : visuel 16:9 (560), texte 360, écart 40
+   (bureau) 32 (mobile), texte écart 20.
+   -------------------------------------------------------------------------- */
+.pa-vedette { display: flex; flex-direction: column; gap: 32px; }
+.pa-vedette__visuel { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--wp--preset--color--surface-sourde); border-radius: var(--wp--custom--rayon--carte); }
+.pa-vedette__visuel img { width: 100%; height: 100%; object-fit: cover; }
+.pa-vedette__texte { display: flex; flex-direction: column; gap: 20px; }
+.pa-vedette__texte h2 a { color: inherit; text-decoration: none; }
+.pa-vedette__texte p { margin: 0; }
+
+@media (min-width: 900px) {
+	.pa-vedette { flex-direction: row; align-items: center; gap: 40px; }
+	.pa-vedette__visuel { flex: 0 0 58.33%; }
+}
+
+/* --------------------------------------------------------------------------
+   Bande CTA — 268:42 : carte foncée, padding 40, écart 40 ; titre 32/120 %,
+   sous-titre à 70 %. Rayon 24 dans Figma : hors échelle, ramené à rayon/cta.
+   Mobile (283:444) : padding 24, écart 24 (titres 12), bouton pleine largeur.
+   -------------------------------------------------------------------------- */
+.pa-cta {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 24px;
+	background: var(--wp--preset--color--surface-inverse);
+	border-radius: var(--wp--custom--rayon--cta);
+}
+.pa-cta__texte { display: flex; flex-direction: column; gap: 12px; }
+.pa-cta__sous-titre { margin: 0; opacity: 0.7; }
+.pa-cta .pa-bouton { align-self: stretch; }
+
+@media (min-width: 900px) {
+	.pa-cta { flex-direction: row; align-items: center; justify-content: space-between; gap: 40px; padding: 40px; }
+	.pa-cta__texte { gap: 16px; }
+	.pa-cta .pa-bouton { align-self: center; }
+}
+
+/* --------------------------------------------------------------------------
+   Coordonnées — 278:388 : trois blocs, écart 40 ; libellé Corps/S, valeur
+   Titre/Composant ; heures : titre Accent/M, écart 12. Titre → blocs 48 sur
+   tous les formats ; blocs empilés au mobile écart 32 (283:382).
+   -------------------------------------------------------------------------- */
+.pa-section--bloc_coordonnees .pa-section__contenu { gap: 48px; }
+.pa-coordonnees { display: grid; gap: 32px; align-items: start; }
+.pa-coordonnees__bloc { display: flex; flex-direction: column; gap: 4px; }
+.pa-coordonnees__bloc p { margin: 0; }
+.pa-coordonnees__bloc a { color: inherit; text-decoration: none; }
+.pa-coordonnees__bloc--heures { gap: 12px; }
+
+@media (min-width: 900px) {
+	.pa-coordonnees { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+}
+
+/* --------------------------------------------------------------------------
+   Panneaux de formulaire — 280:82, 351:1600, 359:2334, 283:214 : rayon
+   panneau. Candidature et employeur sur surface sourde ; dépôt de CV vert au
+   motif ; contact borné à 500 px. Les champs : assets/css/formulaires.css.
+   -------------------------------------------------------------------------- */
+.pa-panneau-formulaire {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 40px;
+	padding: 44px 20px;
+	background: var(--wp--preset--color--surface-sourde);
+	border-radius: var(--wp--custom--rayon--panneau);
+	color: var(--wp--preset--color--texte-principal);
+}
+.pa-panneau-formulaire--depot-cv { background: var(--wp--preset--color--surface-inverse); color: var(--wp--preset--color--texte-sur-fonce); }
+.pa-panneau-formulaire--contact { gap: 32px; width: 100%; max-width: 500px; margin-inline: auto; padding: 40px 20px; }
+.pa-panneau-formulaire__entete { display: flex; flex-direction: column; gap: var(--wp--preset--spacing--md); }
+
+@media (min-width: 900px) {
+	.pa-panneau-formulaire { padding: 44px 40px; }
+	.pa-panneau-formulaire--depot-cv { padding-top: 73px; }
+	.pa-panneau-formulaire--employeur { padding-top: 51px; }
+	.pa-panneau-formulaire--contact { padding: 40px; }
+}
+
+/* --------------------------------------------------------------------------
+   Blocs d'article — 307:1204, 307:1219, 307:1234 : mesure 680.
+   -------------------------------------------------------------------------- */
+.pa-sommaire,
+.pa-a-retenir,
+.pa-signature { max-width: var(--pa-mesure); margin: var(--wp--preset--spacing--2-xl) auto; }
+
+.pa-sommaire { display: flex; flex-direction: column; gap: 22px; padding: 36px 40px; background: var(--wp--preset--color--surface-sourde); border-radius: var(--wp--custom--rayon--carte); }
+.pa-sommaire__liste { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pa-sommaire__liste a { font-size: var(--wp--preset--font-size--corps-m); line-height: 1.6; color: var(--wp--preset--color--texte-discret); text-decoration: none; }
+.pa-sommaire__liste a::before { content: "— "; }
+
+.pa-a-retenir { display: flex; flex-direction: column; gap: 24px; padding: 40px; background: var(--wp--preset--color--surface-inverse); border-radius: var(--wp--custom--rayon--carte); }
+.pa-a-retenir__liste { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: var(--wp--preset--font-size--corps-m); line-height: 1.6; color: var(--wp--custom--primitive--blanc-fantome); }
+.pa-a-retenir__liste li::before { content: "· "; }
+
+.pa-signature { display: flex; align-items: center; gap: 20px; }
+.pa-signature__photo { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--wp--preset--color--surface-sourde); }
+.pa-signature__identite { display: flex; flex-direction: column; gap: 4px; }
+.pa-signature__identite p { margin: 0; }
+.pa-signature__nom { font-size: 18px; line-height: 1.6; } /* 18 px dans Figma : texte sans style */
+.pa-signature__fonction { font-size: var(--wp--preset--font-size--corps-s); line-height: 1.6; color: var(--wp--preset--color--texte-discret); }
+.pa-signature__lien { font-size: var(--wp--preset--font-size--corps-s); line-height: 1.6; color: inherit; }
