@@ -10,12 +10,23 @@ Thème bloc sur mesure (FSE) pour permalliance.ca. Rebâti le 20 novembre 2026 a
 - **En-tête et pied de page** — blocs dynamiques `permalliance/entete` et `permalliance/pied-de-page`, rendus par `partiels/`.
 - **Gabarits** — `page`, `page-large`, `page-legale`, `single`, `index`, `404`.
 
+- **Champs ACF** — `inc/acf/champs-sections.php`, **généré** par `inc/acf/gen.py` depuis `inc/acf/descriptions-figma-*.json` (descriptions des composants Figma). 22 sections (Flexible Content `sections`, pages et articles) et 3 blocs d'article (Flexible Content `blocs_article`, articles). Exige ACF Pro ou Secure Custom Fields.
+
 ## Ce qui reste
 
-1. Groupe de champs ACF (22 layouts de section, 3 blocs d'article), généré depuis les descriptions des composants Figma.
-2. Les 25 partiels de section.
+1. Les 25 partiels de section.
 3. Les quatre formulaires (`inc/formulaires.php`) et la feuille d'états, branchés sur l'extension `permalliance-crm` (filtre `pa_formulaire_reglages`).
 4. La bannière de consentement aux témoins.
+
+## Régénérer les champs ACF
+
+```
+python3 inc/acf/gen.py
+```
+
+Le générateur confronte chaque champ à la description Figma de sa section et **refuse d'écrire** si un champ déclaré n'y figure pas, si un champ nommé par la description manque, ou si l'obligation (●) diverge. Un écart voulu se déclare avec sa raison (`hors=` ou `EXCLUS`). Les clés sont dérivées du chemin du champ : régénérer donne les mêmes clés.
+
+Après un nouveau relevé Figma : créer `inc/acf/descriptions-figma-AAAA-MM-JJ.json` (le plus récent est lu), régénérer, relire le diff.
 
 ## Régénérer les jetons
 
@@ -40,6 +51,11 @@ python3 tests/mesure-socle.py http://localhost:8080/contact/ [dossier-captures]
 66 contrôles : hauteurs, positions relevées dans Figma, débordement horizontal, polices chargées, menu au clavier, et **chaque variable CSS utilisée par le thème doit être définie** (c'est ce contrôle qui a trouvé que WordPress renomme l'espacement `2xl` en `2-xl`).
 
 ## Décisions et écarts à connaître
+
+- **Champs ACF hors description Figma**, chacun annoncé dans l'aide du champ : sous-champs `libelle`/`lien` des boutons, `libelle` des sujets, `texte`/`ancre` du sommaire, `texte` des points « À retenir » (catalogue du 5 septembre) ; bascule `source` du sommaire (la description dit « générées … ou saisies ») ; `etat_vide` de la grille d'articles (décision du 18 septembre).
+- **`destinataire` du formulaire employeur** n'est pas déclaré : les demandes vont dans Recruit CRM (décision du 20 novembre). La description Figma est à mettre à jour.
+- **Le hero n'a pas d'`espacement`** : sa description ne le nomme pas, la hauteur en tient lieu. La version de septembre le lui donnait.
+- **Valeurs de `fond`** (clair, vert forêt, vert forêt + motif) : seule la description du hero les énonce ; les autres sections les reprennent.
 
 - **Point de rupture de 900 px** pour l'en-tête : dérivé, pas relevé. Figma n'a que 1280 et 390.
 - **Accent/XL et Accent/L** n'ont pas de style mobile dans Figma ; leur taille mobile reprend celle de leur homologue Helvetica de même rang (44 et 34 px).
