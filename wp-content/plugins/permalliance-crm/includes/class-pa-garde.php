@@ -42,6 +42,7 @@ final class PA_Garde {
 		'courriel_arobase' => 'Il manque le @ dans l\'adresse.',
 		'courriel_domaine' => 'Il manque le domaine après le @ — par exemple gmail.com.',
 		'telephone'        => 'Un numéro canadien compte dix chiffres — il en manque %s.',
+		'telephone_trop'   => 'Un numéro canadien compte dix chiffres — celui-ci en compte %s.', // calquée sur « telephone »
 		'consentement'     => 'Sans cette autorisation, nous ne pouvons pas traiter votre candidature.',
 		'cv_ou_linkedin'   => 'Joignez votre CV ou indiquez votre profil LinkedIn — l\'un des deux suffit.',
 		'cv_format'        => '« %s » est un fichier .%s. Nous acceptons le PDF, le DOC et le DOCX — le type est lu dans le fichier, pas dans son nom.',
@@ -188,7 +189,7 @@ final class PA_Garde {
 		if ( $n < 10 ) {
 			return self::message( 'telephone', self::NOMBRES[ 10 - $n ] );
 		}
-		return 'Un numéro canadien compte dix chiffres — celui-ci en compte ' . $n . '.';
+		return self::message( 'telephone_trop', (string) $n );
 	}
 
 	/**

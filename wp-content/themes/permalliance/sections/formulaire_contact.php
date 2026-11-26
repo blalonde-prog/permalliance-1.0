@@ -14,7 +14,7 @@ $args = [ 'post_id' => (int) ( $contexte['post_id'] ?? 0 ), 'rang' => (int) ( $c
 ?>
 <div class="pa-panneau-formulaire pa-panneau-formulaire--contact" id="formulaire-contact">
 	<div class="pa-panneau-formulaire__entete">
-		<h2 class="pa-titre-section"><?php echo $R::t( $r['titre'] ?? '' ); // phpcs:ignore ?></h2>
+		<h2 class="pa-titre-carte"><?php echo $R::t( $r['titre'] ?? '' ); // phpcs:ignore ?></h2>
 		<?php if ( ! empty( $r['intro'] ) ) : ?>
 			<p class="pa-chapo"><?php echo $R::t( $r['intro'] ); // phpcs:ignore ?></p>
 		<?php endif; ?>

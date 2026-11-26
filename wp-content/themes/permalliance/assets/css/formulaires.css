@@ -1,0 +1,487 @@
+/* ==========================================================================
+   Formulaires — panneaux, champs et états.
+
+   Cotes relevées le 26 novembre 2026 sur les organismes Figma :
+   candidature 232:42, dépôt de CV 348:1551, employeur 359:2224, contact 281:588
+   (variantes Bureau et Mobile). Les quatre organismes ne sont pas identiques
+   (hauteur de champ, écarts, bouton) : chaque panneau porte ses valeurs dans
+   des variables --pa-f-*. États : spécification du 18 septembre 2026.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Panneaux
+   -------------------------------------------------------------------------- */
+.pa-panneau-formulaire {
+	/* Surface claire : champ blanc, filet forêt (candidature 232:42). */
+	--pa-f-fond: var(--wp--preset--color--surface-page);
+	--pa-f-bordure: var(--wp--preset--color--texte-principal);
+	--pa-f-libelle: var(--wp--preset--color--texte-principal);
+	--pa-f-requis: var(--wp--custom--fonction--erreur);
+	--pa-f-discret: var(--wp--preset--color--texte-discret);
+	--pa-f-consentement: var(--wp--preset--color--texte-discret);
+	--pa-f-consentement-texte: color-mix(in srgb, var(--wp--preset--color--texte-discret) 75%, transparent);
+	--pa-f-zone-bordure: var(--wp--preset--color--bordure-filet);
+	--pa-f-hauteur: 48px;
+	--pa-f-saisie-pad: 0 18px;
+	--pa-f-paragraphe-pad: 16px 18px;
+	--pa-f-libelle-ecart: 5px;
+	--pa-f-champs: 26px;
+	--pa-f-consentements: 24px;
+	--pa-f-zone-pad: 32px;
+	--pa-f-paragraphe: 120px;
+	--pa-f-bouton: 220px;
+	--pa-f-blocs: 32px;
+	--pa-f-entete: 12px;
+
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--pa-f-blocs);
+	padding: 32px 24px 44px;
+	background: var(--wp--preset--color--surface-sourde);
+	border-radius: var(--wp--custom--rayon--panneau);
+	color: var(--wp--preset--color--texte-principal);
+}
+
+.pa-panneau-formulaire__entete { display: flex; flex-direction: column; gap: var(--pa-f-entete); }
+.pa-panneau-formulaire__entete .pa-chapo { max-width: none; color: var(--wp--preset--color--texte-discret); }
+
+/* Dépôt de CV — 348:1551 : vert forêt au motif, champ albâtre sans filet. */
+.pa-panneau-formulaire--depot-cv {
+	--pa-f-fond: var(--wp--preset--color--surface-sourde);
+	--pa-f-bordure: transparent;
+	--pa-f-libelle: var(--wp--custom--primitive--blanc-fantome);
+	--pa-f-requis: var(--wp--preset--color--texte-accent);
+	--pa-f-consentement: var(--wp--custom--primitive--blanc-fantome);
+	--pa-f-consentement-texte: var(--wp--custom--primitive--blanc-fantome);
+	--pa-f-zone-bordure: transparent;
+	--pa-f-champs: 32px;
+	--pa-f-consentements: 28px;
+	--pa-f-zone-pad: 26px;
+	--pa-f-paragraphe: 110px;
+	--pa-f-bouton: 380px;
+	--pa-f-blocs: 40px;
+	--pa-f-entete: 18px;
+	padding: 40px 24px;
+	background: var(--wp--preset--color--surface-inverse);
+	color: var(--wp--preset--color--texte-sur-fonce);
+}
+
+/* Employeur — 359:2224. Le champ blanc n'a pas de filet dans Figma : contour
+   à 1,2 : 1 sur l'albâtre, sous le seuil de 3 : 1 des composants d'interface.
+   Il prend le filet de la candidature — écart signalé. */
+.pa-panneau-formulaire--employeur {
+	--pa-f-champs: 32px;
+	--pa-f-paragraphe: 110px;
+	--pa-f-bouton: 380px;
+	--pa-f-blocs: 40px;
+	--pa-f-entete: 24px;
+	padding: 40px 24px;
+}
+
+/* Contact — 281:588 : champ de 51, écart libellé 6, panneau borné à 500. */
+.pa-panneau-formulaire--contact {
+	--pa-f-hauteur: 51px;
+	--pa-f-paragraphe-pad: 15px 18px;
+	--pa-f-libelle-ecart: 6px;
+	--pa-f-paragraphe: 130px;
+	--pa-f-bouton: 280px;
+	--pa-f-entete: 10px;
+	width: 100%;
+	max-width: 500px;
+	margin-inline: auto;
+	padding: 24px;
+}
+.pa-panneau-formulaire--contact .pa-chapo { font-size: var(--wp--preset--font-size--corps-s); }
+
+/* Titres centrés du dépôt de CV et de l'employeur. */
+.pa-panneau-formulaire--depot-cv .pa-panneau-formulaire__entete,
+.pa-panneau-formulaire--employeur .pa-panneau-formulaire__entete { align-items: center; text-align: center; }
+.pa-panneau-formulaire--depot-cv .pa-titre-section { max-width: 700px; }
+.pa-panneau-formulaire--depot-cv .pa-chapo { color: var(--wp--preset--color--texte-sur-fonce); }
+.pa-panneau-formulaire--employeur .pa-titre-section { max-width: 760px; }
+.pa-panneau-formulaire--employeur .pa-chapo { max-width: 533px; color: var(--wp--preset--color--texte-principal); }
+
+@media (min-width: 900px) {
+	.pa-panneau-formulaire { --pa-f-blocs: 40px; --pa-f-entete: 17px; padding: 44px 40px; }
+	.pa-panneau-formulaire--depot-cv { --pa-f-entete: 18px; padding: 73px 40px 44px; }
+	.pa-panneau-formulaire--employeur { --pa-f-entete: 24px; padding: 51px 40px 44px; }
+	.pa-panneau-formulaire--contact { --pa-f-blocs: 32px; --pa-f-entete: 10px; padding: 40px; }
+}
+
+/* --------------------------------------------------------------------------
+   Formulaire, rangées
+   -------------------------------------------------------------------------- */
+.pa-formulaire { display: flex; flex-direction: column; gap: var(--pa-f-blocs); margin: 0; }
+.pa-formulaire__champs,
+.pa-rangee { display: flex; flex-direction: column; gap: var(--pa-f-champs); }
+
+/* Au mobile, la candidature serre ses champs à 24 (232:42, Mobile). */
+.pa-formulaire--candidature { --pa-f-champs: 24px; }
+
+@media (min-width: 768px) {
+	.pa-formulaire--candidature { --pa-f-champs: 26px; }
+	.pa-rangee--2,
+	.pa-rangee--3 { display: grid; column-gap: 20px; }
+	.pa-rangee--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.pa-rangee--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* L'attribut hidden l'emporte toujours sur un display posé par une classe. */
+.pa-formulaire [hidden],
+.pa-formulaire[hidden],
+.pa-confirmation[hidden] { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   Champs — libellé Corps/S, saisie 14/150 %, rayon champ
+   -------------------------------------------------------------------------- */
+.pa-champ { display: flex; flex-direction: column; gap: var(--pa-f-libelle-ecart); min-width: 0; }
+
+.pa-champ__libelle {
+	font-size: var(--wp--preset--font-size--corps-s);
+	line-height: 1.5;
+	color: var(--pa-f-libelle);
+}
+.pa-champ__requis { color: var(--pa-f-requis); }
+
+.pa-champ__saisie {
+	display: block;
+	width: 100%;
+	height: var(--pa-f-hauteur);
+	margin: 0;
+	padding: var(--pa-f-saisie-pad);
+	font: inherit;
+	font-size: var(--wp--preset--font-size--corps-s);
+	line-height: 1.5;
+	color: var(--wp--preset--color--texte-principal);
+	background: var(--pa-f-fond);
+	border: 1px solid var(--pa-f-bordure);
+	border-radius: var(--wp--custom--rayon--champ);
+	appearance: none;
+}
+.pa-champ__saisie::placeholder { color: var(--wp--preset--color--texte-discret); opacity: 1; }
+.pa-champ__saisie--paragraphe { height: var(--pa-f-paragraphe); min-height: var(--pa-f-paragraphe); padding: var(--pa-f-paragraphe-pad); resize: vertical; }
+
+/* Liste : « Choisir… » au ton du texte indicatif tant qu'aucune option n'est retenue. */
+.pa-liste { position: relative; display: block; }
+.pa-liste .pa-champ__saisie { padding-right: 44px; cursor: pointer; }
+.pa-liste select:invalid { color: var(--wp--preset--color--texte-discret); }
+.pa-liste .pa-chevron {
+	position: absolute;
+	top: 50%;
+	right: 18px;
+	width: 12px;
+	height: 7px;
+	color: var(--wp--preset--color--texte-discret);
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+/* Erreur : la bordure passe à 2 px ET change de couleur — l'épaisseur porte
+   l'information pour qui ne voit pas le rouge. Le champ est toujours clair :
+   la bordure prend le jeu clair, sur toutes les surfaces. */
+.pa-champ .pa-champ__saisie[aria-invalid="true"],
+.pa-consentement .pa-consentement__case[aria-invalid="true"] {
+	border: 2px solid var(--wp--custom--fonction--erreur);
+}
+.pa-champ .pa-champ__saisie[aria-invalid="true"] { padding-inline: 17px; }
+.pa-champ .pa-champ__saisie--paragraphe[aria-invalid="true"] { padding: 15px 17px; }
+
+/* Message sous le champ : gras, icône, couleur d'erreur de la surface. */
+.pa-champ__erreur,
+.pa-groupe.est-en-erreur {
+	display: flex;
+	gap: 6px;
+	align-items: flex-start;
+	margin: 0;
+	font-size: var(--wp--preset--font-size--corps-s);
+	font-weight: 700;
+	line-height: 1.4;
+	color: var(--pa-s-erreur);
+}
+.pa-champ__erreur::before,
+.pa-groupe.est-en-erreur::before,
+.pa-bandeau::before,
+.pa-resume::before {
+	content: "";
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	margin-top: 1px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm0 10.5a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM8 3.4c-.6 0-1 .5-1 1.1l.3 4.4a.7.7 0 0 0 1.4 0L9 4.5c0-.6-.4-1.1-1-1.1Z'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm0 10.5a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM8 3.4c-.6 0-1 .5-1 1.1l.3 4.4a.7.7 0 0 0 1.4 0L9 4.5c0-.6-.4-1.1-1-1.1Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Sur le motif, l'erreur foncée ne mesure que 3,97 : 1 : le message s'assoit
+   sur le vert forêt opaque, ce qui la remonte à 6,45 : 1 (spécification A). */
+.pa-motif .pa-champ__erreur,
+.pa-motif .pa-groupe.est-en-erreur {
+	padding: 4px 8px;
+	background: var(--wp--preset--color--surface-inverse);
+	border-radius: var(--wp--custom--rayon--champ);
+}
+
+/* --------------------------------------------------------------------------
+   Exigence conjointe CV-ou-LinkedIn — aide au-dessus de la paire, qui devient
+   l'erreur du groupe ; aucun des deux champs n'est marqué.
+   -------------------------------------------------------------------------- */
+.pa-groupe {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--corps-s);
+	line-height: 1.5;
+	color: var(--pa-f-discret);
+}
+.pa-fonce .pa-groupe:not(.est-en-erreur) { color: var(--pa-f-libelle); }
+
+/* --------------------------------------------------------------------------
+   Dépôt du CV — vide, survol, retenu, progression, transmis ; refus
+   -------------------------------------------------------------------------- */
+.pa-depot { position: relative; display: flex; flex-direction: column; gap: 8px; }
+
+.pa-depot__fichier,
+.pa-lecteur {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.pa-depot__zone {
+	display: block;
+	padding: calc(var(--pa-f-zone-pad) - 1px) 18px; /* le filet est intérieur dans Figma */
+	font-size: var(--wp--preset--font-size--corps-s);
+	line-height: 1.5;
+	color: var(--wp--preset--color--texte-discret);
+	background: var(--pa-f-fond);
+	border: 1px solid var(--pa-f-zone-bordure);
+	border-radius: var(--wp--custom--rayon--champ);
+	cursor: pointer;
+}
+.pa-depot__parcourir { color: var(--wp--preset--color--texte-principal); text-decoration: underline; text-underline-offset: 2px; }
+.pa-depot__aide { margin-left: 0.5em; }
+
+.pa-depot__fichier:focus-visible + .pa-depot__zone {
+	outline: 2px solid var(--pa-s-focus-int);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 4px var(--pa-s-focus-ext);
+}
+
+/* Survol de dépôt : classe posée par le script (:hover n'existe pas au doigt). */
+.pa-depot.est-survole .pa-depot__zone {
+	padding-block: calc(var(--pa-f-zone-pad) - 2px);
+	padding-inline: 17px;
+	background: var(--wp--custom--fonction--succes-fond);
+	border: 2px dashed var(--wp--preset--color--texte-principal);
+}
+
+.pa-depot[data-etat="retenu"] .pa-depot__zone,
+.pa-depot[data-etat="progression"] .pa-depot__zone,
+.pa-depot[data-etat="transmis"] .pa-depot__zone { display: none; }
+
+.pa-depot[data-etat="refus"] .pa-depot__zone {
+	padding-block: calc(var(--pa-f-zone-pad) - 2px);
+	padding-inline: 17px;
+	border: 2px solid var(--wp--custom--fonction--erreur);
+}
+
+.pa-depot__retenu {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: var(--pa-f-hauteur);
+	padding: 0 6px 0 18px;
+	font-size: var(--wp--preset--font-size--corps-s);
+	line-height: 1.5;
+	color: var(--wp--preset--color--texte-principal);
+	background: var(--pa-f-fond);
+	border: 1px solid var(--pa-f-bordure);
+	border-radius: var(--wp--custom--rayon--champ);
+}
+.pa-depot__nom { min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.pa-depot__taille { flex: none; color: var(--wp--preset--color--texte-discret); }
+.pa-depot__retirer {
+	flex: none;
+	min-width: 44px;
+	min-height: 44px;
+	margin-left: auto;
+	padding: 0 12px;
+	font: inherit;
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	background: none;
+	border: 0;
+	border-radius: var(--wp--custom--rayon--champ);
+	cursor: pointer;
+}
+
+.pa-depot__progression { display: flex; align-items: center; gap: 12px; font-size: var(--wp--preset--font-size--corps-s); }
+.pa-depot__pourcentage { min-width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.pa-depot__jauge {
+	flex: 1;
+	height: 6px;
+	overflow: hidden;
+	background: color-mix(in srgb, currentColor 18%, transparent);
+	border-radius: var(--wp--custom--rayon--pilule);
+}
+.pa-depot__niveau {
+	display: block;
+	width: 0;
+	height: 100%;
+	background: var(--wp--preset--color--texte-principal);
+	transition: width var(--wp--custom--mouvement--pression, 140ms) linear;
+}
+.pa-fonce .pa-depot__niveau { background: var(--wp--preset--color--texte-accent); }
+.pa-depot[data-etat="transmis"] .pa-depot__niveau { width: 100% !important; }
+
+/* --------------------------------------------------------------------------
+   Consentements — case blanche 20 × 20, rayon 4, sur les deux surfaces ;
+   libellé 14/150 %, texte intégral 13/150 %.
+   -------------------------------------------------------------------------- */
+.pa-consentements { display: flex; flex-direction: column; gap: var(--pa-f-consentements); }
+.pa-consentement { display: flex; gap: 12px; align-items: flex-start; }
+
+.pa-consentement__case {
+	flex: 0 0 20px;
+	display: grid;
+	place-content: center;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	background: var(--wp--preset--color--surface-page);
+	border: 1px solid var(--wp--preset--color--texte-principal);
+	border-radius: 4px;
+	appearance: none;
+	cursor: pointer;
+}
+.pa-consentement__case:checked::before {
+	content: "";
+	width: 12px;
+	height: 12px;
+	background: var(--wp--preset--color--texte-principal);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 6.5l3 3 6-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 6.5l3 3 6-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.pa-consentement__textes { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pa-consentement__libelle {
+	font-size: var(--wp--preset--font-size--corps-s);
+	line-height: 1.5;
+	color: var(--pa-f-consentement);
+	cursor: pointer;
+}
+.pa-consentement__texte { font-size: 13px; line-height: 1.5; color: var(--pa-f-consentement-texte); }
+
+/* --------------------------------------------------------------------------
+   Anti-pourriel — le gadget Turnstile mesure 300 × 65.
+   -------------------------------------------------------------------------- */
+.pa-turnstile { min-height: 65px; }
+
+/* --------------------------------------------------------------------------
+   Résumé d'erreurs (en tête) et bandeau d'échec — filet de 5 px à gauche,
+   surface du panneau derrière : surface/page sur l'albâtre, forêt sur le vert.
+   -------------------------------------------------------------------------- */
+.pa-resume,
+.pa-bandeau {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 14px 18px;
+	font-size: var(--wp--preset--font-size--corps-s);
+	line-height: 1.5;
+	color: var(--wp--preset--color--texte-principal);
+	background: var(--wp--preset--color--surface-page);
+	border-left: 5px solid var(--wp--custom--fonction--erreur);
+	border-radius: 0 var(--wp--custom--rayon--champ) var(--wp--custom--rayon--champ) 0;
+}
+.pa-resume::before,
+.pa-bandeau::before { color: var(--wp--custom--fonction--erreur); margin-top: 3px; }
+.pa-fonce .pa-resume,
+.pa-fonce .pa-bandeau {
+	color: var(--wp--preset--color--texte-sur-fonce);
+	background: var(--wp--preset--color--surface-inverse);
+	border-left-color: var(--wp--custom--fonction--erreur-sur-fonce);
+}
+.pa-fonce .pa-resume::before,
+.pa-fonce .pa-bandeau::before { color: var(--wp--custom--fonction--erreur-sur-fonce); }
+
+.pa-resume { flex-wrap: wrap; }
+.pa-resume__titre { flex: 1; margin: 0; font-weight: 700; }
+.pa-resume__liste { flex-basis: 100%; margin: 4px 0 0; padding-left: 26px; }
+.pa-resume__liste a { color: inherit; text-underline-offset: 2px; }
+.pa-bandeau__texte { margin: 0; }
+
+/* --------------------------------------------------------------------------
+   Envoi — bouton jamais désactivé : aria-busy, libellé changé, disque.
+   -------------------------------------------------------------------------- */
+.pa-formulaire__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.pa-formulaire__envoyer { width: 100%; }
+
+/* Libellé lime sur le verre (dépôt de CV et employeur). */
+.pa-bouton.pa-bouton--libelle-accent { --pa-b-texte: var(--wp--preset--color--texte-accent); }
+
+.pa-formulaire__disque {
+	display: none;
+	width: 12px;
+	height: 12px;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: pa-tourne 0.8s linear infinite;
+}
+.pa-formulaire__envoyer[aria-busy="true"] .pa-formulaire__disque { display: inline-block; }
+.pa-formulaire__envoyer[aria-busy="true"] { cursor: progress; }
+
+@keyframes pa-tourne { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+	.pa-formulaire__disque { animation: none; border-right-color: currentColor; opacity: 0.6; }
+}
+
+.pa-formulaire__politique {
+	font-size: var(--wp--preset--font-size--corps-s);
+	color: var(--pa-f-discret);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.pa-fonce .pa-formulaire__politique { color: var(--pa-f-libelle); }
+
+@media (min-width: 900px) {
+	.pa-formulaire__envoyer { width: var(--pa-f-bouton); }
+}
+
+/* --------------------------------------------------------------------------
+   Confirmation — remplace le formulaire, reçoit le focus. Le succès reprend
+   le vert forêt et le lime (« aucune teinte nouvelle »).
+   -------------------------------------------------------------------------- */
+.pa-confirmation {
+	--pa-confirmation-coche: var(--wp--preset--color--texte-accent);
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	align-items: flex-start;
+	color: var(--wp--preset--color--texte-principal);
+}
+.pa-fonce .pa-confirmation {
+	--pa-confirmation-coche: var(--wp--preset--color--texte-principal);
+	color: var(--wp--preset--color--texte-accent);
+}
+.pa-confirmation__icone { width: 40px; height: 40px; }
+.pa-confirmation__texte {
+	margin: 0;
+	max-width: 620px;
+	font-size: var(--wp--preset--font-size--titre-composant);
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	color: var(--pa-f-libelle);
+}
+.pa-confirmation:focus { outline: none; }
+.pa-confirmation:focus-visible { outline: 2px solid var(--pa-s-focus-int); outline-offset: 4px; }
+
+.pa-formulaire__absent { margin: 0; font-size: var(--wp--preset--font-size--corps-s); color: var(--pa-f-discret); }

@@ -35,7 +35,7 @@ function pa_svg( string $nom ): string {
 }
 
 /** Ordre de chargement : jetons d'abord, ils nourrissent tout le reste. */
-const PA_FEUILLES = [ 'jetons', 'base', 'verre', 'entete-pied', 'sections' ];
+const PA_FEUILLES = [ 'jetons', 'base', 'verre', 'entete-pied', 'sections', 'formulaires' ];
 
 add_action(
 	'wp_enqueue_scripts',

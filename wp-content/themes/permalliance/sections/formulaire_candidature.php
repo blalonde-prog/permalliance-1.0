@@ -15,7 +15,7 @@ $args['poste_id'] = (int) ( $r['poste'] ?? 0 ) ?: ( is_singular( 'poste' ) ? (in
 ?>
 <div class="pa-panneau-formulaire" id="formulaire-candidature">
 	<div class="pa-panneau-formulaire__entete">
-		<h2 class="pa-titre-section"><?php echo $R::t( $r['titre'] ?? '' ); // phpcs:ignore ?></h2>
+		<h2 class="pa-titre-carte"><?php echo $R::t( $r['titre'] ?? '' ); // phpcs:ignore ?></h2>
 		<?php if ( ! empty( $r['intro'] ) ) : ?>
 			<p class="pa-chapo"><?php echo $R::t( $r['intro'] ); // phpcs:ignore ?></p>
 		<?php endif; ?>

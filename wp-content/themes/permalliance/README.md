@@ -11,12 +11,12 @@ Thème bloc sur mesure (FSE) pour permalliance.ca. Rebâti le 20 novembre 2026 a
 - **Gabarits** — `page`, `page-large`, `page-legale`, `single`, `index`, `404`.
 
 - **Champs ACF** — `inc/acf/champs-sections.php`, **généré** par `inc/acf/gen.py` depuis `inc/acf/descriptions-figma-*.json` (descriptions des composants Figma). 22 sections (Flexible Content `sections`, pages et articles) et 3 blocs d'article (Flexible Content `blocs_article`, articles). Exige ACF Pro ou Secure Custom Fields.
-- **Sections** — 25 partiels dans `sections/` (nom du fichier = nom de la mise en page ACF), pièces partagées dans `pieces/` (carte de poste, carte d'article, puces de filtre, état vide). `inc/class-pa-section-rendu.php` pose l'enveloppe (fond, espacement, motif, ancre) et enregistre les blocs `permalliance/sections` et `permalliance/blocs-article` utilisés par les gabarits. Styles : `assets/css/sections.css` ; FAQ et filtres : `assets/js/interface.js`. Les quatre sections de formulaire affichent leur panneau et appellent `do_action( 'pa_formulaire', $type, $args )` — le formulaire lui-même est l'étape suivante.
+- **Sections** — 25 partiels dans `sections/` (nom du fichier = nom de la mise en page ACF), pièces partagées dans `pieces/` (carte de poste, carte d'article, puces de filtre, état vide). `inc/class-pa-section-rendu.php` pose l'enveloppe (fond, espacement, motif, ancre) et enregistre les blocs `permalliance/sections` et `permalliance/blocs-article` utilisés par les gabarits. Styles : `assets/css/sections.css` ; FAQ et filtres : `assets/js/interface.js`. Les quatre sections de formulaire affichent leur panneau et appellent `do_action( 'pa_formulaire', $type, $args )`.
+- **Formulaires** — `inc/formulaires.php` rend candidature, dépôt de CV, employeur et contact sur cette action ; `assets/js/formulaires.js` valide, masque le téléphone, gère le dépôt du CV et envoie ; `assets/css/formulaires.css` porte panneaux, champs et états. Partage des rôles : l'**extension** fixe le contrat (champs lus, obligation), les phrases de refus (`PA_Garde::MESSAGES`) et les textes de consentement (`PA_Consentements`) ; le **thème** fixe la présentation relevée sur les organismes Figma (libellés, textes indicatifs, rangées, bouton). Sans l'extension, aucun formulaire ne s'affiche.
 
 ## Ce qui reste
 
-1. Les quatre formulaires (`inc/formulaires.php`) et la feuille d'états, branchés sur l'extension `permalliance-crm` (filtre `pa_formulaire_reglages`).
-2. La bannière de consentement aux témoins.
+1. La bannière de consentement aux témoins.
 
 ## Régénérer les champs ACF
 
@@ -59,6 +59,15 @@ python3 tests/rendu-sections.py http://localhost:8080 [captures]    # 22 section
 python3 tests/conformite-figma.py http://localhost:8080             # cotes des piles Figma au pixel
 ```
 
+Formulaires :
+
+```
+php tests/test-formulaires.php                                 # sans WordPress : contrat thème ↔ extension, consentements, messages
+python3 tests/rendu-formulaires.py http://localhost:8080        # cotes Figma, états, envois réels aux routes
+```
+
+`test-formulaires.php` (84 contrôles) vérifie dans les deux sens que chaque formulaire rend exactement les champs que sa route lit, que l'obligation suit le contrat, qu'aucun réglage ne passe dans un champ masqué, que les consentements sont ceux de l'extension et jamais pré-cochés, qu'aucun texte de consentement ni aucune phrase de refus n'est recopié dans le thème. Éprouvé par neuf mutations ; il tombe sur chacune. `rendu-formulaires.py` (82 contrôles) mesure les cotes des organismes au bureau et au mobile, joue les états (validation, masque, groupe CV-ou-LinkedIn, résumé, dépôt du CV, envoi occupé, succès, refus, panne) et envoie pour vrai aux routes locales : sans clé Recruit CRM, elles acceptent le contrat et répondent « indisponible ».
+
 `conformite-figma.py` reprend les textes de la pile « Contact » (283:842 / 283:843) et compare hero, coordonnées et bande CTA au pixel, plus les cotes indépendantes du texte (bande d'images, visuel de la bande citation et du texte et image, cartes de poste) et l'absence d'écart entre sections.
 
 ## Décisions et écarts à connaître
@@ -76,11 +85,17 @@ python3 tests/conformite-figma.py http://localhost:8080             # cotes des 
 
 Sections (26 novembre) :
 
-- **Surface des sections claires** : `--pa-surface-section` vaut le primitif blanc fantôme (#F6F6F6), pas `surface/page` (#FFFFFF). À confirmer.
-- **Espacement** serré / normal / large → `4xl` / `5xl` / `6xl` (80 / 120 / 160 au bureau, 48 / 64 / 80 au mobile). Les piles Figma posent 120 / 64 partout, sauf le bloc de texte : **96 / 56**, hors échelle — rendu ici à 120 / 64.
+- **Surface des sections claires** : primitif blanc fantôme (#F6F6F6), pas `surface/page` (#FFFFFF) — décision de Bruno du 26 novembre.
+- **Espacement** serré / normal / large → `4xl` / `5xl` / `6xl` (80 / 120 / 160 au bureau, 48 / 64 / 80 au mobile). Les piles Figma posent 120 / 64 partout, sauf le bloc de texte : **96 / 56**, hors échelle — rendu à 120 / 64 (décision de Bruno du 26 novembre).
 - **Texte et image au mobile** : Figma laisse 88 sous le visuel et 64 au-dessus du texte ; rendu symétrique 64 / 64.
 - **Bouton à 44 px** (décision du 18 septembre) contre 48 dans les sections Figma : la carte CTA mobile mesure 252 au lieu de 256.
-- **Hero** : hauteur 320 / 400 / 480 au bureau seulement ; au mobile elle suit le contenu (pile Contact : 308). Position de l'image non dessinée : colonne de droite au bureau.
+- **Hero** : hauteur 320 / 400 / 480 au bureau seulement ; au mobile elle suit le contenu (pile Contact : 308). Position de l'image non dessinée : colonne de droite au bureau (décision de Bruno du 26 novembre).
 - **Bande CTA (rayon 24) et tuile de logo (rayon 12)** : hors échelle dans Figma, ramenées à `rayon/cta` (26) et `rayon/champ` (10).
 - **Carte de poste** : n'affiche que la ville ; le type d'emploi (« Permanent, temps plein ») n'est pas encore stocké par l'extension.
+- **Formulaires — les quatre organismes Figma ne sont pas identiques** (hauteur de champ 48 ou 51, écart des champs 26 ou 32, bouton lime ou de verre, de 220 à 380 px) : chaque panneau garde les siennes, dans ses variables `--pa-f-*`.
+- **Champs du formulaire employeur** : sans filet dans Figma (contour blanc sur albâtre à 1,2 : 1, sous le seuil de 3 : 1 des composants d'interface) ; ils prennent le filet forêt de la candidature et du contact. À confirmer.
+- **Masque du téléphone** : « (438) 000-0000 », comme le texte indicatif des maquettes (le document du 19 septembre disait « 450 123-4567 »).
+- **Prénom et nom** : pas de texte indicatif ; les maquettes montrent « Bruno » et « Lalonde », des valeurs d'exemple.
+- **Ajouts aux maquettes, tous décidés** : case de consentement du contact (20 novembre), aide du groupe CV-ou-LinkedIn au-dessus de la paire (18 septembre), lien vers la politique de confidentialité près du bouton (spécification des états, section G). Le lien suit le réglage WordPress de la page de confidentialité : sans ce réglage, il n'apparaît pas.
+- **Turnstile** : rendu seulement quand `PA_TURNSTILE_SITEKEY` est défini ; sans clé (préproduction), l'extension accepte l'envoi.
 - **Salaire** : toujours au format québécois (« 50 000 $ », espaces insécables), quelle que soit la langue du site.

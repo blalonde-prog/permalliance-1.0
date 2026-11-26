@@ -13,7 +13,7 @@
    ========================================================================== */
 
 :root {
-	--pa-surface-section: var(--wp--custom--primitive--blanc-fantome); /* décision à confirmer */
+	--pa-surface-section: var(--wp--custom--primitive--blanc-fantome); /* décision de Bruno du 26 novembre */
 	--pa-largeur-contenu: 960px;
 	--pa-mesure: 680px;
 }
@@ -563,31 +563,7 @@ html:not(.pa-js) .pa-faq__reponse { grid-template-rows: 1fr; }
 	.pa-coordonnees { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
 }
 
-/* --------------------------------------------------------------------------
-   Panneaux de formulaire — 280:82, 351:1600, 359:2334, 283:214 : rayon
-   panneau. Candidature et employeur sur surface sourde ; dépôt de CV vert au
-   motif ; contact borné à 500 px. Les champs : assets/css/formulaires.css.
-   -------------------------------------------------------------------------- */
-.pa-panneau-formulaire {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	gap: 40px;
-	padding: 44px 20px;
-	background: var(--wp--preset--color--surface-sourde);
-	border-radius: var(--wp--custom--rayon--panneau);
-	color: var(--wp--preset--color--texte-principal);
-}
-.pa-panneau-formulaire--depot-cv { background: var(--wp--preset--color--surface-inverse); color: var(--wp--preset--color--texte-sur-fonce); }
-.pa-panneau-formulaire--contact { gap: 32px; width: 100%; max-width: 500px; margin-inline: auto; padding: 40px 20px; }
-.pa-panneau-formulaire__entete { display: flex; flex-direction: column; gap: var(--wp--preset--spacing--md); }
-
-@media (min-width: 900px) {
-	.pa-panneau-formulaire { padding: 44px 40px; }
-	.pa-panneau-formulaire--depot-cv { padding-top: 73px; }
-	.pa-panneau-formulaire--employeur { padding-top: 51px; }
-	.pa-panneau-formulaire--contact { padding: 40px; }
-}
+/* Panneaux de formulaire : assets/css/formulaires.css. */
 
 /* --------------------------------------------------------------------------
    Blocs d'article — 307:1204, 307:1219, 307:1234 : mesure 680.

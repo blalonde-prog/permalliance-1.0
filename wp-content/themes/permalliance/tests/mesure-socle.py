@@ -44,10 +44,14 @@ import pathlib, re
 
 THEME = pathlib.Path(__file__).resolve().parent.parent
 utilisees = set()
+declarees = set()
 for f in list((THEME / "assets/css").glob("*.css")) + list((THEME / "templates").glob("*.html")):
-    utilisees |= set(re.findall(r"var\((--(?:wp|pa)-[a-z0-9-]+)", f.read_text(encoding="utf-8")))
-# Variables posées localement par un composant (ex. --pa-b-*, --pa-s-*) : définies sur l'élément, pas sur :root.
-LOCALES = re.compile(r"^--pa-(b|s)-")
+    texte = f.read_text(encoding="utf-8")
+    utilisees |= set(re.findall(r"var\((--(?:wp|pa)-[a-z0-9-]+)", texte))
+    declarees |= set(re.findall(r"(--pa-[a-z0-9-]+)\s*:", texte))
+# Variables posées localement par un composant (--pa-b-* bouton, --pa-s-* surface, --pa-f-* formulaire) :
+# définies sur l'élément, pas sur :root — elles doivent au moins être déclarées dans une feuille.
+LOCALES = re.compile(r"^--pa-(b|s|f)-")
 
 with sync_playwright() as p:
     nav = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
@@ -57,6 +61,8 @@ with sync_playwright() as p:
                           sorted(v for v in utilisees if not LOCALES.match(v)))
     print("\n— variables CSS")
     check(f"les {len(utilisees)} variables utilisées par le thème sont définies", not vides, ", ".join(vides))
+    orphelines = sorted(v for v in utilisees if LOCALES.match(v) and v not in declarees)
+    check("les variables locales employées sont déclarées dans une feuille", not orphelines, ", ".join(orphelines))
     page.close()
     for largeur in (390, 768, 1280, 1600):
         page = nav.new_page(viewport={"width": largeur, "height": 900})

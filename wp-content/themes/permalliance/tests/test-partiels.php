@@ -100,7 +100,7 @@ foreach ( glob( $THEME . '/assets/css/*.css' ) as $f ) {
 preg_match_all( '~\.(pa-[a-z0-9_-]+)~', $css, $m );
 $definies = array_flip( $m[1] );
 
-$sources = array_merge( glob( "$THEME/sections/*.php" ), glob( "$THEME/pieces/*.php" ), glob( "$THEME/partiels/*.php" ), [ "$THEME/inc/class-pa-section-rendu.php" ] );
+$sources = array_merge( glob( "$THEME/sections/*.php" ), glob( "$THEME/pieces/*.php" ), glob( "$THEME/partiels/*.php" ), [ "$THEME/inc/class-pa-section-rendu.php", "$THEME/inc/formulaires.php" ] );
 $utilisees = [];
 foreach ( $sources as $f ) {
 	$src = (string) file_get_contents( $f );
@@ -109,7 +109,8 @@ foreach ( $sources as $f ) {
 	foreach ( $attrs[1] as $a ) {
 		$a = preg_replace( '~<\?php.*?\?>~s', ' ', $a );
 		foreach ( preg_split( '~\s+~', (string) $a ) as $c ) {
-			if ( str_starts_with( $c, 'pa-' ) && ! str_ends_with( $c, '-' ) ) {
+			// Un jeton construit (sprintf, concaténation) n'est pas une classe : %1$s, 'pa-rangee--' . n.
+			if ( str_starts_with( $c, 'pa-' ) && ! str_ends_with( $c, '-' ) && ! preg_match( "~[%']~", $c ) ) {
 				$utilisees[ $c ][] = basename( $f );
 			}
 		}

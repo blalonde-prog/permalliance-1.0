@@ -60,3 +60,5 @@ Aucun ne demande WordPress.
 3. **Confirmer la correspondance de `remote`** (0/1/2 → Présentiel / Télétravail / Hybride).
 4. **Remplir le secteur** des mandats publiés qui n'en ont pas, dans le CRM.
 5. **Le type d'emploi** (« Permanent, temps plein ») n'est pas encore enregistré : décision du 22 septembre, à ajouter à `PA_Sync::upsert()` avec la correspondance française côté thème.
+6. **Clés Cloudflare Turnstile** (`PA_TURNSTILE_SITEKEY`, `PA_TURNSTILE_SECRET`) : sans elles, les formulaires n'ont pas d'anti-pourriel et les routes acceptent tout envoi.
+7. **Page de confidentialité** à désigner dans WordPress (Réglages → Confidentialité) : les formulaires la lient près du bouton d'envoi.
