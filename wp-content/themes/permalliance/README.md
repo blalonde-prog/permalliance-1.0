@@ -93,7 +93,7 @@ Sections (26 novembre) :
 - **Bande CTA (rayon 24) et tuile de logo (rayon 12)** : hors échelle dans Figma, ramenées à `rayon/cta` (26) et `rayon/champ` (10).
 - **Carte de poste** : n'affiche que la ville ; le type d'emploi (« Permanent, temps plein ») n'est pas encore stocké par l'extension.
 - **Formulaires — les quatre organismes Figma ne sont pas identiques** (hauteur de champ 48 ou 51, écart des champs 26 ou 32, bouton lime ou de verre, de 220 à 380 px) : chaque panneau garde les siennes, dans ses variables `--pa-f-*`.
-- **Champs du formulaire employeur** : sans filet dans Figma (contour blanc sur albâtre à 1,2 : 1, sous le seuil de 3 : 1 des composants d'interface) ; ils prennent le filet forêt de la candidature et du contact. À confirmer.
+- **Champs du formulaire employeur** : sans filet dans Figma (contour blanc sur albâtre à 1,2 : 1, sous le seuil de 3 : 1 des composants d'interface) ; ils prennent le filet forêt de la candidature et du contact (décision de Bruno du 26 novembre).
 - **Masque du téléphone** : « (438) 000-0000 », comme le texte indicatif des maquettes (le document du 19 septembre disait « 450 123-4567 »).
 - **Prénom et nom** : pas de texte indicatif ; les maquettes montrent « Bruno » et « Lalonde », des valeurs d'exemple.
 - **Ajouts aux maquettes, tous décidés** : case de consentement du contact (20 novembre), aide du groupe CV-ou-LinkedIn au-dessus de la paire (18 septembre), lien vers la politique de confidentialité près du bouton (spécification des états, section G). Le lien suit le réglage WordPress de la page de confidentialité : sans ce réglage, il n'apparaît pas.

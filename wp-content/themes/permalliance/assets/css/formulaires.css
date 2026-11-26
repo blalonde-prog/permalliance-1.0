@@ -69,7 +69,7 @@
 
 /* Employeur — 359:2224. Le champ blanc n'a pas de filet dans Figma : contour
    à 1,2 : 1 sur l'albâtre, sous le seuil de 3 : 1 des composants d'interface.
-   Il prend le filet de la candidature — écart signalé. */
+   Il prend le filet de la candidature — décision de Bruno du 26 novembre. */
 .pa-panneau-formulaire--employeur {
 	--pa-f-champs: 32px;
 	--pa-f-paragraphe: 110px;
